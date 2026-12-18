@@ -1,0 +1,758 @@
+{
+  "@@locale": "en",
+  "brandName": "[BRAND NAME] Footwear",
+  "signInTitle": "Sign in",
+  "signInHint": "Use your outlet username and password.",
+  "pickOutlet": "Choose outlet",
+  "pickOutletHint": "You can work at these outlets.",
+  "username": "Username",
+  "password": "Password",
+  "showPassword": "Show password",
+  "hidePassword": "Hide password",
+  "errBadCredentials": "Wrong username or password.",
+  "errNoOutlet": "No outlet is set up for this user. Ask head office.",
+  "errExpired": "Your session ended. Please sign in again. Unsent bills are kept.",
+  "errNetwork": "Can't reach the server. Check the internet and try again.",
+  "signIn": "Sign in",
+  "signingIn": "Signing in…",
+  "demoUsers": "Demo users (mock data)",
+  "demoUsersHint": "cashier, manager, purchase or management · password 1234",
+  "back": "Back",
+  "menu": "Menu",
+  "signOut": "Sign out",
+  "loadFailed": "Couldn't load this screen",
+  "retry": "Try again",
+  "navHome": "Home",
+  "navSales": "Sales",
+  "navStock": "Stock",
+  "navPurchase": "Purchase",
+  "navReports": "Reports",
+  "counter": "Counter",
+  "counterOpen": "Open",
+  "counterClosed": "Closed",
+  "counterClosedHint": "Counter is not open yet. Opening cash comes in the next build.",
+  "openedAt": "Opened {time} · opening cash {cash}",
+  "@openedAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      },
+      "cash": {
+        "type": "String"
+      }
+    }
+  },
+  "today": "Today",
+  "salesInclVat": "Sales incl. VAT",
+  "bills": "Bills",
+  "pairsSold": "Pairs sold",
+  "avgBill": "Avg. bill",
+  "returns": "Returns",
+  "lowStock": "Low stock",
+  "sizesCount": "{count, plural, =1{1 size} other{{count} sizes}}",
+  "@sizesCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "outOfStock": "Out",
+  "pairsLeft": "{count, plural, =1{1 left} other{{count} left}}",
+  "@pairsLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "salesTitle": "Sales",
+  "billsCount": "{count, plural, =1{1 bill} other{{count} bills}}",
+  "@billsCount": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "searchBills": "Bill no. or phone",
+  "noBills": "No bills yet today",
+  "pairsN": "{count, plural, =1{1 pair} other{{count} pairs}}",
+  "@pairsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "tagExchange": "Exchange",
+  "tagReturn": "Return",
+  "stockTitle": "Stock",
+  "all": "All",
+  "lowStockOnly": "Low stock only",
+  "sizeRange": "Sizes {range}",
+  "@sizeRange": {
+    "placeholders": {
+      "range": {
+        "type": "String"
+      }
+    }
+  },
+  "sizesOut": "{count} out",
+  "@sizesOut": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sizesLow": "{count} low",
+  "@sizesLow": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "noStyles": "No styles match",
+  "purchaseTitle": "Purchase",
+  "purchaseMeta": "Buying from suppliers",
+  "filterOpen": "Open",
+  "filterRfqs": "RFQs",
+  "filterToReceive": "To receive",
+  "filterToBill": "To bill",
+  "filterDone": "Done",
+  "badgeRfq": "RFQ",
+  "badgeRfqSent": "RFQ sent",
+  "badgeToReceive": "PO · to receive",
+  "badgePartlyReceived": "Partly received",
+  "badgeToBill": "Received · to bill",
+  "badgeBilled": "Billed",
+  "badgeCancelled": "Cancelled",
+  "expected": "Expected {date}",
+  "@expected": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "challan": "Challan",
+  "noOrders": "Nothing here",
+  "reportsTitle": "Reports",
+  "period7": "7 days",
+  "period30": "30 days",
+  "period12m": "12 months",
+  "chartsTitle": "Charts",
+  "chartsComing": "Sales trend, purchases vs sales, size curve, categories, best sellers and payment split come in the Reports phase.",
+  "oneSize": "One size",
+  "close": "Close",
+  "hello": "Hello, {name}",
+  "@hello": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "yesterday": "Yesterday",
+  "last7Days": "Last 7 days",
+  "soFarSuffix": " (so far)",
+  "salesByMethod": "Sales by payment method",
+  "cash": "Cash",
+  "card": "Card",
+  "nagad": "Nagad",
+  "lowStockHeading": "{count, plural, =0{No sizes running low} =1{Out or running low · 1 size} other{Out or running low · {count} sizes}}",
+  "@lowStockHeading": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "waitingToSync": "{count, plural, =1{1 bill is saved on this phone and waiting to sync.} other{{count} bills are saved on this phone and waiting to sync.}}",
+  "@waitingToSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "newSale": "New sale",
+  "closeDay": "Close day",
+  "openCounter": "Open counter",
+  "openCounterTitle": "Open the counter",
+  "openCounterHint": "Count the cash in the drawer before the first sale.",
+  "openingCash": "Opening cash",
+  "exchangeTitle": "Exchange · bill {bill}",
+  "@exchangeTitle": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "searchStylesHint": "Style, code or barcode",
+  "scanBarcode": "Scan barcode",
+  "barcode": "Barcode",
+  "find": "Find",
+  "barcodeNotFound": "No pair with barcode {code}",
+  "@barcodeNotFound": {
+    "placeholders": {
+      "code": {
+        "type": "String"
+      }
+    }
+  },
+  "addedToCart": "Added: {item}",
+  "@addedToCart": {
+    "placeholders": {
+      "item": {
+        "type": "String"
+      }
+    }
+  },
+  "noPairsLeft": "No pairs left in this size",
+  "colour": "Colour",
+  "sizeEu": "Size (EU)",
+  "chooseSize": "Choose a size",
+  "addSizeToCart": "Add size {size} to cart",
+  "@addSizeToCart": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "addToCart": "Add to cart",
+  "soldOut": "out",
+  "nLeft": "{count} left",
+  "@nLeft": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "cart": "Cart",
+  "cartEmpty": "Tap a style or scan a barcode to add pairs.",
+  "customerPhone": "Customer phone",
+  "phoneOptional": "Phone (optional)",
+  "save": "Save",
+  "remove": "Remove",
+  "sizeN": "Size {size}",
+  "@sizeN": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "oneLess": "One less",
+  "oneMore": "One more",
+  "totalInclVat": "Total {total} incl. VAT {vat}",
+  "@totalInclVat": {
+    "placeholders": {
+      "total": {
+        "type": "String"
+      },
+      "vat": {
+        "type": "String"
+      }
+    }
+  },
+  "chargeAmount": "Charge {amount}",
+  "@chargeAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refundAmount": "Refund {amount}",
+  "@refundAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "paymentTitle": "Payment",
+  "refundTitle": "Refund",
+  "amountDue": "Amount due",
+  "refundDue": "Refund due",
+  "changeToGive": "Change to give",
+  "remaining": "Remaining",
+  "received": "Received",
+  "refunded": "Refunded",
+  "paymentHint": "Tap a method to add the remaining amount. A bill can be split across methods.",
+  "addPayment": "Add payment",
+  "refundWith": "Refund with",
+  "cashReceived": "Cash received",
+  "exact": "Exact",
+  "amount": "Amount",
+  "trxId": "TrxID",
+  "enterTrxId": "Enter the TrxID",
+  "collectMore": "Collect ৳ {amount} more",
+  "@collectMore": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "confirmAndPrint": "Confirm & print",
+  "confirmRefund": "Confirm refund & print",
+  "chooseRefundMethod": "Choose how to refund",
+  "saving": "Saving…",
+  "bill": "Bill",
+  "billNotFound": "Bill not found",
+  "billTitle": "Bill {bill}",
+  "@billTitle": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "paid": "Paid",
+  "paidChange": "Paid · change {amount}",
+  "@paidChange": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "refundedAmount": "Refunded {amount}",
+  "@refundedAmount": {
+    "placeholders": {
+      "amount": {
+        "type": "String"
+      }
+    }
+  },
+  "billSaved": "Bill {bill} saved",
+  "@billSaved": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "billSavedOffline": "Bill {bill} saved on this phone · will sync",
+  "@billSavedOffline": {
+    "placeholders": {
+      "bill": {
+        "type": "String"
+      }
+    }
+  },
+  "print": "Print",
+  "printAgain": "Print again",
+  "sendBySms": "Send by SMS",
+  "printerNote": "Prints on the outlet printer ({printer}).",
+  "@printerNote": {
+    "placeholders": {
+      "printer": {
+        "type": "String"
+      }
+    }
+  },
+  "printedOn": "Sent to {printer}.",
+  "@printedOn": {
+    "placeholders": {
+      "printer": {
+        "type": "String"
+      }
+    }
+  },
+  "notPrinted": "Not printed. Check the printer is on the same Wi-Fi, then print again.",
+  "shareUnavailable": "Sharing isn't available here.",
+  "exchangeReturn": "Exchange / return",
+  "nextCustomer": "Next customer",
+  "returnHint": "Tick the pairs coming back.",
+  "returnOnly": "Return",
+  "exchangePickNew": "Exchange",
+  "todayDate": "Today, {date}",
+  "@todayDate": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "allBills": "All bills",
+  "exchanges": "Exchanges",
+  "returnsChip": "Returns",
+  "waitingSyncTag": "Waiting to sync",
+  "refundVia": "{methods} refund",
+  "@refundVia": {
+    "placeholders": {
+      "methods": {
+        "type": "String"
+      }
+    }
+  },
+  "closeDayMeta": "{counter} · opened {time} by {user}",
+  "@closeDayMeta": {
+    "placeholders": {
+      "counter": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      },
+      "user": {
+        "type": "String"
+      }
+    }
+  },
+  "pairs": "Pairs",
+  "salesTk": "Sales (৳)",
+  "paymentsByMethod": "Payments by method",
+  "cashInDrawer": "Cash in drawer",
+  "plusCashSales": "+ Cash sales",
+  "minusCashRefunds": "− Cash refunds",
+  "expectedCash": "Expected",
+  "counted": "Counted",
+  "countedCash": "Counted cash",
+  "difference": "Difference",
+  "tenLess": "10 taka less",
+  "tenMore": "10 taka more",
+  "reasonRequired": "Reason for the difference (required)",
+  "reasonHint": "e.g. short change on bill DH1-0011",
+  "closeWarn": "No more sales can be added to today after closing.",
+  "closeWaitSync": "{count, plural, =1{1 bill is still waiting to sync. Connect to the internet first.} other{{count} bills are still waiting to sync. Connect to the internet first.}}",
+  "@closeWaitSync": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "closeAndSignOut": "Close day & sign out",
+  "sendWaiting": "Send {count} waiting bills",
+  "@sendWaiting": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "syncedN": "{count} bills sent",
+  "@syncedN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "demoOffline": "Simulate offline (demo)",
+  "demoOfflineOn": "Demo: the server is now unreachable. New bills stay on this phone.",
+  "demoOfflineOff": "Demo: back online. Waiting bills were sent.",
+  "torch": "Torch",
+  "cameraUnavailable": "The camera isn't available. Type the barcode instead.",
+  "scanHint": "Point at the barcode on the shoe box",
+  "typeBarcodeInstead": "Type it instead",
+  "receiveGoods": "Receive",
+  "stylesN": "{count, plural, =1{1 style} other{{count} styles}}",
+  "@stylesN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "coloursN": "{count, plural, =1{1 colour} other{{count} colours}}",
+  "@coloursN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "sizesLowLong": "{count, plural, =1{1 size low} other{{count} sizes low}}",
+  "@sizesLowLong": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "freeSize": "Free size",
+  "pairsWord": "pairs",
+  "priceLabel": "Price",
+  "pairsHere": "Pairs here",
+  "sold30": "Sold (30 days)",
+  "stockByColourSize": "Stock by colour and size",
+  "tapASize": "tap a size",
+  "legendOut": "Out of stock",
+  "legendLow": "1–2 left",
+  "variantHeading": "{color} · size {size}",
+  "@variantHeading": {
+    "placeholders": {
+      "color": {
+        "type": "String"
+      },
+      "size": {
+        "type": "String"
+      }
+    }
+  },
+  "sameAtOtherOutlets": "Same colour and size at other outlets",
+  "sellSize": "Sell size {size} · {color}",
+  "@sellSize": {
+    "placeholders": {
+      "size": {
+        "type": "String"
+      },
+      "color": {
+        "type": "String"
+      }
+    }
+  },
+  "pickASizeAbove": "Tap a size above to see other outlets",
+  "newRfq": "New RFQ",
+  "searchPoHint": "PO no., supplier or challan no.",
+  "documentsN": "{count, plural, =1{1 document} other{{count} documents}}",
+  "@documentsN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "rfqTitle": "RFQ {name}",
+  "@rfqTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "poTitle": "PO {name}",
+  "@poTitle": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierTo": "{supplier} · to {outlet}",
+  "@supplierTo": {
+    "placeholders": {
+      "supplier": {
+        "type": "String"
+      },
+      "outlet": {
+        "type": "String"
+      }
+    }
+  },
+  "stageRfq": "RFQ",
+  "stagePo": "PO",
+  "stageChallan": "Challan",
+  "stageBill": "Bill",
+  "supplierLabel": "Supplier",
+  "supplierQuotation": "Supplier quotation",
+  "expectedLabel": "Expected",
+  "deliverTo": "Deliver to",
+  "challanNo": "Challan no.",
+  "chooseSupplier": "Choose supplier",
+  "perPair": "{price} / pair",
+  "@perPair": {
+    "placeholders": {
+      "price": {
+        "type": "String"
+      }
+    }
+  },
+  "sizeRunHint": "Size run · tap a size to add one pair, hold to take one off",
+  "thisLine": "This line",
+  "addStyle": "Add style",
+  "colourLabel": "Colour",
+  "costPerPair": "Cost per pair",
+  "untaxed": "Untaxed",
+  "vatPct": "VAT {rate}%",
+  "@vatPct": {
+    "placeholders": {
+      "rate": {
+        "type": "String"
+      }
+    }
+  },
+  "totalLabel": "Total",
+  "rfqHelper": "Edit sizes and prices, then send the RFQ to the supplier.",
+  "sentHelper": "Update prices from the supplier's quotation, then confirm the order.",
+  "confirmOrder": "Confirm order",
+  "sendRfq": "Send RFQ",
+  "shareRfq": "Share RFQ",
+  "cancelRfq": "Cancel RFQ",
+  "receiveGoodsTitle": "Receive goods",
+  "createBill": "Create bill",
+  "toApproveNote": "Waiting for a purchase manager to approve this order.",
+  "billPosted": "Bill {ref} posted",
+  "@billPosted": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "supplierBillNo": "Supplier bill no.",
+  "billAmount": "Bill amount",
+  "billHelper": "Bills the {count} pairs received and not yet billed.",
+  "@billHelper": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "supplierChallanNo": "Supplier challan no.",
+  "scanNextPair": "Scan next pair",
+  "pairsReceivedOf": "{done} of {total} pairs received",
+  "@pairsReceivedOf": {
+    "placeholders": {
+      "done": {
+        "type": "int"
+      },
+      "total": {
+        "type": "int"
+      }
+    }
+  },
+  "toPlace": "to {name}",
+  "@toPlace": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "shortNote": "{count} pairs short. They stay open on {po} as a backorder.",
+  "@shortNote": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "po": {
+        "type": "String"
+      }
+    }
+  },
+  "validateReceipt": "Validate receipt ({count})",
+  "@validateReceipt": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "notOnPo": "This pair is not on {po}.",
+  "@notOnPo": {
+    "placeholders": {
+      "po": {
+        "type": "String"
+      }
+    }
+  },
+  "alreadyFull": "All pairs of this size are already counted.",
+  "challanRequired": "Enter the supplier's challan no. to validate.",
+  "receivedOk": "Receipt validated. Stock is updated.",
+  "purchaseError": "That didn't go through. Check the connection and try again.",
+  "purchaseNotEditable": "This order was already confirmed elsewhere. Reloaded.",
+  "addAStyleToStart": "Add a style to start.",
+  "rfqSaved": "Saved.",
+  "rfqSent": "RFQ sent.",
+  "poConfirmed": "Order confirmed.",
+  "receivedSoFar": "{count} already received",
+  "@receivedSoFar": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "nothingHere": "—",
+  "expectedOn": "expected {date}",
+  "@expectedOn": {
+    "placeholders": {
+      "date": {
+        "type": "String"
+      }
+    }
+  },
+  "salesLabel": "Sales",
+  "purchasesLabel": "Purchases",
+  "salesTrend": "Sales trend",
+  "purchasesVsSales": "Purchases vs sales",
+  "pairsBySize": "Pairs sold by size",
+  "salesByCategory": "Sales by category",
+  "bestSellers": "Best-selling styles",
+  "paymentMethods": "Payment methods",
+  "shareOfSales": "share of sales",
+  "pairsUnit": "pairs",
+  "tapBarHint": "Tap a bar for the exact figure",
+  "viewAsTable": "View as table · export",
+  "allOutlets": "All outlets",
+  "showReportsFor": "Show reports for",
+  "shareCsv": "Share CSV",
+  "sharePdf": "Share PDF",
+  "reportTable": "Report table",
+  "rangeLabel": "{from} – {to}",
+  "@rangeLabel": {
+    "placeholders": {
+      "from": {
+        "type": "String"
+      },
+      "to": {
+        "type": "String"
+      }
+    }
+  },
+  "noSalesInPeriod": "No sales in this period yet.",
+  "sizeCol": "Size",
+  "styleCol": "Style",
+  "categoryCol": "Category",
+  "methodCol": "Method",
+  "periodCol": "Period",
+  "shareCol": "Share",
+  "exportFailed": "Sharing isn't available here.",
+  "bkashLabel": "bKash",
+  "offlineLastUpdated": "Offline · last updated {time}",
+  "@offlineLastUpdated": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "errTimeout": "You were signed out after 12 hours. Please sign in again.",
+  "serverSettings": "Server settings",
+  "serverSettingsHint": "Set once on each phone by the admin.",
+  "serverAddress": "Server address",
+  "databaseName": "Database",
+  "testConnection": "Test connection",
+  "testing": "Testing…",
+  "connectedTo": "Connected · Odoo {version}",
+  "@connectedTo": {
+    "placeholders": {
+      "version": {
+        "type": "String"
+      }
+    }
+  },
+  "errNotHttps": "Use an address that starts with https://",
+  "errUnreachable": "Can't reach this server. Check the address and the connection.",
+  "errNoDb": "Enter the database name.",
+  "serverSaved": "Server saved. Sign in to use it.",
+  "demoServerNote": "This preview uses demo data. The address is kept for the Odoo build.",
+  "adminPin": "Admin PIN",
+  "wrongPin": "Wrong PIN.",
+  "settingsLocked": "Server settings are locked in this build.",
+  "cancel": "Cancel",
+  "openAction": "Open",
+  "errOfflineNoCopy": "No connection, and this screen hasn't been saved on this phone yet."
+}
