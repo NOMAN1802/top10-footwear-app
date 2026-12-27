@@ -23,7 +23,7 @@ void main() {
       ['/users', '/user/new', '/po/new'],
     ),
     'purchase': (
-      ['/stock', ...purchase, '/po/new', '/reports', '/generate-report', '/my-attendance'],
+      ['/stock', ...purchase, '/po/new', '/po/42', '/po/42/receive', '/reports', '/generate-report', '/my-attendance'],
       ['/home', '/sell', '/close-day', '/employees', '/users'],
     ),
     'management': (

@@ -1637,12 +1637,6 @@ abstract class AppLocalizations {
   /// **'to {name}'**
   String toPlace(String name);
 
-  /// No description provided for @shortNote.
-  ///
-  /// In en, this message translates to:
-  /// **'{count} pairs short. They stay open on {po} as a backorder.'**
-  String shortNote(int count, String po);
-
   /// No description provided for @validateReceipt.
   ///
   /// In en, this message translates to:
@@ -1660,18 +1654,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'All pairs of this size are already counted.'**
   String get alreadyFull;
-
-  /// No description provided for @challanRequired.
-  ///
-  /// In en, this message translates to:
-  /// **'Enter the supplier\'s challan no. to validate.'**
-  String get challanRequired;
-
-  /// No description provided for @receivedOk.
-  ///
-  /// In en, this message translates to:
-  /// **'Receipt validated. Stock is updated.'**
-  String get receivedOk;
 
   /// No description provided for @purchaseError.
   ///
@@ -1696,12 +1678,6 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Saved.'**
   String get rfqSaved;
-
-  /// No description provided for @rfqSent.
-  ///
-  /// In en, this message translates to:
-  /// **'RFQ sent.'**
-  String get rfqSent;
 
   /// No description provided for @poConfirmed.
   ///
@@ -3250,6 +3226,156 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'Under each size: pairs received'**
   String get receivedLegend;
+
+  /// No description provided for @rfqStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier and delivery'**
+  String get rfqStep1;
+
+  /// No description provided for @rfqStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Styles and pairs'**
+  String get rfqStep2;
+
+  /// No description provided for @stepDone.
+  ///
+  /// In en, this message translates to:
+  /// **'Done'**
+  String get stepDone;
+
+  /// No description provided for @rfqNeedSupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: choose the supplier to go on.'**
+  String get rfqNeedSupplier;
+
+  /// No description provided for @rfqNeedDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: choose where the goods are delivered.'**
+  String get rfqNeedDeliverTo;
+
+  /// No description provided for @rfqNeedStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: add the styles you want to buy.'**
+  String get rfqNeedStyle;
+
+  /// No description provided for @rfqNeedPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: enter the pairs for each size.'**
+  String get rfqNeedPairs;
+
+  /// No description provided for @rfqReady.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3: send the RFQ to the supplier, or save it as a draft for later.'**
+  String get rfqReady;
+
+  /// No description provided for @saveDraft.
+  ///
+  /// In en, this message translates to:
+  /// **'Save draft'**
+  String get saveDraft;
+
+  /// No description provided for @chooseDeliverTo.
+  ///
+  /// In en, this message translates to:
+  /// **'Choose delivery place'**
+  String get chooseDeliverTo;
+
+  /// No description provided for @rfqSentName.
+  ///
+  /// In en, this message translates to:
+  /// **'RFQ {name} sent.'**
+  String rfqSentName(String name);
+
+  /// No description provided for @rfqDraftSaved.
+  ///
+  /// In en, this message translates to:
+  /// **'RFQ {name} saved as a draft.'**
+  String rfqDraftSaved(String name);
+
+  /// No description provided for @rfqSentNoShare.
+  ///
+  /// In en, this message translates to:
+  /// **'RFQ {name} is marked as sent. The PDF can\'t be shared here.'**
+  String rfqSentNoShare(String name);
+
+  /// No description provided for @rcvStep1.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier\'s challan'**
+  String get rcvStep1;
+
+  /// No description provided for @rcvStep1Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'The number is on the delivery note that came with the goods.'**
+  String get rcvStep1Hint;
+
+  /// No description provided for @rcvStep2.
+  ///
+  /// In en, this message translates to:
+  /// **'Count the pairs that arrived'**
+  String get rcvStep2;
+
+  /// No description provided for @rcvStep2Hint.
+  ///
+  /// In en, this message translates to:
+  /// **'Scan each pair, or count each size with − and +.'**
+  String get rcvStep2Hint;
+
+  /// No description provided for @allArrived.
+  ///
+  /// In en, this message translates to:
+  /// **'All pairs arrived'**
+  String get allArrived;
+
+  /// No description provided for @allOfStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'All arrived'**
+  String get allOfStyle;
+
+  /// No description provided for @enterChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter challan no.'**
+  String get enterChallan;
+
+  /// No description provided for @rcvNeedChallan.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 1: enter the supplier\'s challan no. to go on.'**
+  String get rcvNeedChallan;
+
+  /// No description provided for @rcvNeedPairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 2: count at least one pair to go on.'**
+  String get rcvNeedPairs;
+
+  /// No description provided for @rcvReadyFull.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3: validate. All {po} pairs have arrived.'**
+  String rcvReadyFull(String po);
+
+  /// No description provided for @rcvReadyShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Step 3: validate. {count} pairs short stay open on {po} as a backorder.'**
+  String rcvReadyShort(int count, String po);
+
+  /// No description provided for @rcvDone.
+  ///
+  /// In en, this message translates to:
+  /// **'{count} pairs added to stock at {place}.'**
+  String rcvDone(int count, String place);
 }
 
 class _AppLocalizationsDelegate

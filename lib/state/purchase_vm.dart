@@ -35,6 +35,9 @@ class PoEditorData {
   final Map<int, Variant> variants;
 }
 
+/// What a new RFQ still needs.
+enum RfqGap { supplier, deliverTo, style, pairs }
+
 /// 11 RFQ / PO (PurchaseOrder.dc.html, AppFlow J6 steps 1–3, 6).
 class PoEditorViewModel extends LoadViewModel<PoEditorData> {
   PoEditorViewModel(this.repos, {this.poId, this.defaultWarehouseId});
@@ -122,7 +125,19 @@ class PoEditorViewModel extends LoadViewModel<PoEditorData> {
   double get tax => (untaxed * taxRate * 100).roundToDouble() / 100;
   double get total => untaxed + tax;
 
-  bool get canSave => supplierId != null && deliverToId != null && pairs > 0;
+  /// The first thing still to fill in, in the order of the screen; null when
+  /// the RFQ can be saved and sent.
+  RfqGap? get gap => supplierId == null
+      ? RfqGap.supplier
+      : deliverToId == null
+          ? RfqGap.deliverTo
+          : runs.isEmpty
+              ? RfqGap.style
+              : pairs == 0
+                  ? RfqGap.pairs
+                  : null;
+
+  bool get canSave => gap == null;
 
   void _changed() {
     dirty = true;
@@ -353,6 +368,9 @@ class ReceiveViewModel extends LoadViewModel<PurchaseOrder> {
     for (final g in groups) {
       g.lines.sort((a, b) => g.style.sizes.indexOf(a.$1.size).compareTo(g.style.sizes.indexOf(b.$1.size)));
     }
+    // The first style still open shows its sizes, so each size is counted.
+    final open = groups.indexWhere((g) => groupCounted(g) < groupOrdered(g));
+    expanded = open < 0 ? null : open;
     return po;
   }
 
@@ -372,21 +390,11 @@ class ReceiveViewModel extends LoadViewModel<PurchaseOrder> {
     return true;
   }
 
-  /// +1 on the first size of the group still short.
-  void addToGroup(ReceiveGroup g) {
-    for (final x in g.lines) {
-      if (_inc(x.$2)) break;
-    }
-    notifyListeners();
-  }
-
-  /// −1 from the last size counted in this receipt.
-  void removeFromGroup(ReceiveGroup g) {
-    for (final x in g.lines.reversed) {
-      final n = now[x.$1.id] ?? 0;
-      if (n > 0) {
-        now[x.$1.id] = n - 1;
-        break;
+  /// Counts every pair still open in these groups as arrived.
+  void fill(Iterable<ReceiveGroup> gs) {
+    for (final g in gs) {
+      for (final (_, l) in g.lines) {
+        if (l.qty > l.qtyReceived) now[l.variantId] = l.qty - l.qtyReceived;
       }
     }
     notifyListeners();

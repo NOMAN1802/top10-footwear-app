@@ -631,17 +631,6 @@
       }
     }
   },
-  "shortNote": "{count} pairs short. They stay open on {po} as a backorder.",
-  "@shortNote": {
-    "placeholders": {
-      "count": {
-        "type": "int"
-      },
-      "po": {
-        "type": "String"
-      }
-    }
-  },
   "validateReceipt": "Validate receipt ({count})",
   "@validateReceipt": {
     "placeholders": {
@@ -659,13 +648,10 @@
     }
   },
   "alreadyFull": "All pairs of this size are already counted.",
-  "challanRequired": "Enter the supplier's challan no. to validate.",
-  "receivedOk": "Receipt validated. Stock is updated.",
   "purchaseError": "That didn't go through. Check the connection and try again.",
   "purchaseNotEditable": "This order was already confirmed elsewhere. Reloaded.",
   "addAStyleToStart": "Add a style to start.",
   "rfqSaved": "Saved.",
-  "rfqSent": "RFQ sent.",
   "poConfirmed": "Order confirmed.",
   "receivedSoFar": "{count} already received",
   "@receivedSoFar": {
@@ -1150,5 +1136,78 @@
   "searchStyles": "Style name or code",
   "pickStyleFirst": "Pick a style and colour",
   "viewOnly": "View only",
-  "receivedLegend": "Under each size: pairs received"
+  "receivedLegend": "Under each size: pairs received",
+  "rfqStep1": "Supplier and delivery",
+  "rfqStep2": "Styles and pairs",
+  "stepDone": "Done",
+  "rfqNeedSupplier": "Step 1: choose the supplier to go on.",
+  "rfqNeedDeliverTo": "Step 1: choose where the goods are delivered.",
+  "rfqNeedStyle": "Step 2: add the styles you want to buy.",
+  "rfqNeedPairs": "Step 2: enter the pairs for each size.",
+  "rfqReady": "Step 3: send the RFQ to the supplier, or save it as a draft for later.",
+  "saveDraft": "Save draft",
+  "chooseDeliverTo": "Choose delivery place",
+  "rfqSentName": "RFQ {name} sent.",
+  "@rfqSentName": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rfqDraftSaved": "RFQ {name} saved as a draft.",
+  "@rfqDraftSaved": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rfqSentNoShare": "RFQ {name} is marked as sent. The PDF can't be shared here.",
+  "@rfqSentNoShare": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvStep1": "Supplier's challan",
+  "rcvStep1Hint": "The number is on the delivery note that came with the goods.",
+  "rcvStep2": "Count the pairs that arrived",
+  "rcvStep2Hint": "Scan each pair, or count each size with − and +.",
+  "allArrived": "All pairs arrived",
+  "allOfStyle": "All arrived",
+  "enterChallan": "Enter challan no.",
+  "rcvNeedChallan": "Step 1: enter the supplier's challan no. to go on.",
+  "rcvNeedPairs": "Step 2: count at least one pair to go on.",
+  "rcvReadyFull": "Step 3: validate. All {po} pairs have arrived.",
+  "@rcvReadyFull": {
+    "placeholders": {
+      "po": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvReadyShort": "Step 3: validate. {count} pairs short stay open on {po} as a backorder.",
+  "@rcvReadyShort": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "po": {
+        "type": "String"
+      }
+    }
+  },
+  "rcvDone": "{count} pairs added to stock at {place}.",
+  "@rcvDone": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  }
 }

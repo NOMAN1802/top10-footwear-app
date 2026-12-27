@@ -26,10 +26,13 @@ void main() {
     await ed.load();
     expect(ed.isNew, isTrue);
     expect(ed.canSave, isFalse);
+    expect(ed.gap, RfqGap.supplier);
     final style = ed.data!.styles.values.first;
     ed.setSupplier(203);
+    expect(ed.gap, RfqGap.style);
     ed.addRun(style, style.colors.first);
     final run = ed.runs.single;
+    expect(ed.gap, RfqGap.pairs);
     for (final s in style.sizes.take(3)) {
       ed.addPair(run, s);
       ed.addPair(run, s);
@@ -54,9 +57,10 @@ void main() {
     await rc.load();
     expect(rc.ordered, 5);
     final g = rc.groups.single;
-    rc.addToGroup(g);
-    rc.addToGroup(g);
-    rc.addToGroup(g);
+    expect(rc.expanded, 0, reason: 'sizes are visible from the start');
+    rc.add(g.lines[0].$2);
+    rc.add(g.lines[1].$2);
+    rc.add(g.lines[1].$2);
     expect(rc.thisReceipt, 3);
     expect(rc.short, 2);
     expect(rc.canValidate, isFalse, reason: 'challan required');
@@ -79,8 +83,8 @@ void main() {
 
     final rc2 = ReceiveViewModel(repos, poId: ed.po!.id);
     await rc2.load();
-    rc2.addToGroup(rc2.groups.single);
-    rc2.addToGroup(rc2.groups.single);
+    rc2.fill(rc2.groups);
+    expect(rc2.thisReceipt, 2, reason: 'only what is still open');
     rc2.setChallan('CH-9002');
     expect(rc2.short, 0);
     expect(await rc2.validate(), isTrue);
@@ -127,7 +131,75 @@ void main() {
     expect(find.text('20 of 40 pairs received'), findsOneWidget);
     await t.tap(find.byIcon(Icons.add).first);
     await t.pump();
+    // The challan no. is asked for, by name, before anything can be validated.
+    expect(find.textContaining('Validate receipt'), findsNothing);
+    await t.tap(find.text('Enter challan no.'));
+    await t.pump();
+    expect(t.testTextInput.isVisible, isTrue);
+    await t.enterText(find.byType(TextField), 'CH-9100');
+    await t.pump();
     expect(find.text('Validate receipt (1)'), findsOneWidget);
-    expect(find.textContaining('backorder'), findsOneWidget);
+    expect(find.textContaining('19 pairs short'), findsOneWidget);
+    await t.tap(find.text('All pairs arrived'));
+    await t.pump();
+    expect(find.textContaining('All P00041 pairs have arrived'), findsOneWidget);
+    await t.tap(find.text('Validate receipt (20)'));
+    await settle(t, 6);
+    expect(find.textContaining('20 pairs added to stock'), findsOneWidget);
+    await settle(t, 20);
+    expect(find.text('Receive goods'), findsNothing);
+    expect(t.takeException(), isNull);
   });
+
+  for (final bangla in [false, true]) {
+    String tr(String en, String bn) => bangla ? bn : en;
+    testWidgets('new RFQ: the footer leads to each missing step, ${bangla ? 'Bangla' : 'English'}',
+        (t) async {
+      t.view.physicalSize = const Size(360, 700);
+      t.view.devicePixelRatio = 1;
+      addTearDown(t.view.reset);
+      await t.pumpWidget(FootwearApp(repos: repos, watchConnectivity: false));
+      await settle(t);
+      if (bangla) await t.tap(find.text('বাংলা'));
+      await t.enterText(find.byType(TextField).at(0), 'purchase');
+      await t.enterText(find.byType(TextField).at(1), '1234');
+      await t.tap(find.byType(FilledButton).first);
+      await settle(t);
+      await t.tap(find.text('Central Warehouse'));
+      await settle(t);
+      await t.tap(find.text(tr('Purchase', 'ক্রয়')).last);
+      await settle(t);
+      await t.tap(find.text(tr('New RFQ', 'নতুন RFQ')));
+      await settle(t);
+
+      Finder button(String label) => find.widgetWithText(FilledButton, label);
+      // Styles first, as in the user's report: the supplier is still asked for.
+      await t.ensureVisible(find.widgetWithText(OutlinedButton, tr('Add style', 'স্টাইল যোগ করুন')));
+      await t.tap(find.widgetWithText(OutlinedButton, tr('Add style', 'স্টাইল যোগ করুন')));
+      await settle(t);
+      await t.tap(find.textContaining('MF-2101'));
+      await settle(t);
+      await t.tap(find.byType(ChoiceChip).first);
+      await settle(t);
+      await t.tap(find.byType(FilledButton).last);
+      await settle(t);
+      await t.tap(button(tr('Choose supplier', 'সরবরাহকারী বাছুন')));
+      await settle(t);
+      await t.tap(find.text('Shapla Footwear Mfg.'));
+      await settle(t);
+      await t.tap(button(tr('Type pairs', 'জোড়া টাইপ করুন')));
+      await settle(t);
+      await t.enterText(find.byType(TextField).first, '2');
+      await t.tap(button(tr('Save', 'সেভ')));
+      await settle(t);
+      expect(t.takeException(), isNull);
+      expect(button(tr('Send RFQ', 'RFQ পাঠান')), findsOneWidget);
+      await t.tap(find.widgetWithText(OutlinedButton, tr('Save draft', 'ড্রাফট সেভ')));
+      await settle(t, 6);
+      expect(find.textContaining('P00045'), findsWidgets);
+      expect(db.purchaseOrders.where((p) => p.name == 'P00045').single.partnerId, isNonZero);
+      await settle(t, 30);
+      expect(t.takeException(), isNull);
+    });
+  }
 }

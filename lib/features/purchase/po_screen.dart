@@ -46,7 +46,7 @@ class _PoView extends StatelessWidget {
   String _err(AppLocalizations t, String? code) =>
       code == 'not_editable' ? t.purchaseNotEditable : t.purchaseError;
 
-  Future<void> _share(BuildContext context, PoEditorViewModel vm) async {
+  Future<void> _share(BuildContext context, PoEditorViewModel vm, {String? failed}) async {
     final d = vm.data!;
     final po = vm.po!;
     try {
@@ -60,7 +60,7 @@ class _PoView extends StatelessWidget {
       await Printing.sharePdf(bytes: bytes, filename: '${po.name}.pdf');
     } catch (_) {
       // Sharing isn't available (e.g. the web preview); the state change stands.
-      if (context.mounted) _toast(context, AppLocalizations.of(context).shareUnavailable);
+      if (context.mounted) _toast(context, failed ?? AppLocalizations.of(context).shareUnavailable);
     }
   }
 
@@ -116,7 +116,8 @@ class _PoView extends StatelessWidget {
           meta: supplier == null || wh == null ? null : t.supplierTo(supplier.name, wh.name),
           onBack: vm.busy ? null : () => _leave(context, vm),
           action: Row(mainAxisSize: MainAxisSize.min, children: [
-            if (canEdit && vm.dirty)
+            // A new RFQ is saved from the footer.
+            if (canEdit && vm.dirty && !vm.isNew)
               TextButton(
                 onPressed: vm.canSave && !vm.busy
                     ? () async {
@@ -163,8 +164,10 @@ class _PoView extends StatelessWidget {
               child: ListView(
                 padding: const EdgeInsets.all(AppSpace.aroundCard),
                 children: [
+                  if (vm.isNew) StepTitle(1, t.rfqStep1, done: vm.supplierId != null && vm.deliverToId != null),
                   _InfoCard(canEdit: canEdit),
                   const SizedBox(height: AppSpace.cardGap),
+                  if (vm.isNew) StepTitle(2, t.rfqStep2, done: vm.pairs > 0),
                   if (vm.runs.isNotEmpty) ...[
                     _OpenRun(run: vm.runs[vm.openRun.clamp(0, vm.runs.length - 1)], canEdit: canEdit),
                     const SizedBox(height: AppSpace.cardGap),
@@ -207,13 +210,35 @@ class _PoView extends StatelessWidget {
     final po = vm.po;
     if (vm.editable && officer) {
       final sent = po?.state == PoState.sent;
-      final ready = vm.canSave && !vm.busy;
+      final gap = vm.gap;
+      if (gap != null) {
+        // Say what is missing, and let the button take the user there.
+        final (helper, label, next) = switch (gap) {
+          RfqGap.supplier => (t.rfqNeedSupplier, t.chooseSupplier, () => _pickSupplier(context, vm)),
+          RfqGap.deliverTo => (t.rfqNeedDeliverTo, t.chooseDeliverTo, () => _pickWarehouse(context, vm)),
+          RfqGap.style => (t.rfqNeedStyle, t.addStyle, () => _addStyle(context, vm)),
+          RfqGap.pairs => (
+              t.rfqNeedPairs,
+              t.typePairs,
+              () => _typePairs(context, vm, vm.runs[vm.openRun.clamp(0, vm.runs.length - 1)]),
+            ),
+        };
+        return FooterBar(
+          helper: helper,
+          child: FilledButton(onPressed: vm.busy ? null : next, child: Text(label)),
+        );
+      }
+      final ready = !vm.busy;
+      Future<void> saveDraft() async {
+        if (await vm.save() && context.mounted) _toast(context, t.rfqDraftSaved(vm.po!.name));
+      }
+
       Future<void> confirm() async {
         if (await vm.confirm() && context.mounted) _toast(context, t.poConfirmed);
       }
 
       return FooterBar(
-        helper: sent ? t.sentHelper : t.rfqHelper,
+        helper: vm.isNew ? t.rfqReady : (sent ? t.sentHelper : t.rfqHelper),
         child: Row(children: [
           Expanded(
             flex: 2,
@@ -226,9 +251,9 @@ class _PoView extends StatelessWidget {
                           if (vm.dirty && !await vm.save()) return;
                           if (context.mounted) await _share(context, vm);
                         }
-                      : confirm)
+                      : (vm.isNew ? saveDraft : confirm))
                   : null,
-              child: Text(sent ? t.shareRfq : t.confirmOrder),
+              child: Text(sent ? t.shareRfq : (vm.isNew ? t.saveDraft : t.confirmOrder)),
             ),
           ),
           const SizedBox(width: 10),
@@ -240,8 +265,9 @@ class _PoView extends StatelessWidget {
                       ? confirm
                       : () async {
                           if (await vm.send() && context.mounted) {
-                            _toast(context, t.rfqSent);
-                            await _share(context, vm);
+                            final name = vm.po!.name;
+                            _toast(context, t.rfqSentName(name));
+                            await _share(context, vm, failed: t.rfqSentNoShare(name));
                           }
                         })
                   : null,
@@ -404,6 +430,79 @@ class _PoView extends StatelessWidget {
   }
 }
 
+Future<void> _pickSupplier(BuildContext context, PoEditorViewModel vm) async {
+  final t = AppLocalizations.of(context);
+  final id = await showAppSheet<int>(
+    context,
+    title: t.chooseSupplier,
+    builder: (ctx) => Column(children: [
+      for (final x in vm.data!.suppliers)
+        ListRow(title: x.name, meta: x.phone, inset: 0, onTap: () => Navigator.pop(ctx, x.id)),
+    ]),
+  );
+  if (id != null) vm.setSupplier(id);
+}
+
+Future<void> _pickWarehouse(BuildContext context, PoEditorViewModel vm) async {
+  final t = AppLocalizations.of(context);
+  final id = await showAppSheet<int>(
+    context,
+    title: t.deliverTo,
+    builder: (ctx) => Column(children: [
+      for (final w in vm.data!.warehouses)
+        ListRow(title: w.name, inset: 0, onTap: () => Navigator.pop(ctx, w.id)),
+    ]),
+  );
+  if (id != null) vm.setDeliverTo(id);
+}
+
+Future<void> _typePairs(BuildContext context, PoEditorViewModel vm, SizeRun run) async {
+  final t = AppLocalizations.of(context);
+  final bangla = context.read<SessionViewModel>().bangla;
+  final sizes = [for (final z in run.style.sizes) if (vm.variantOf(run, z) != null) z];
+  final ctrls = {
+    for (final z in sizes)
+      z: TextEditingController(text: (run.pairs[z] ?? 0) == 0 ? '' : '${run.pairs[z]}'),
+  };
+  Widget number(TextEditingController? c, String label, {ValueChanged<String>? onChanged}) =>
+      TextField(
+        controller: c,
+        onChanged: onChanged,
+        keyboardType: TextInputType.number,
+        textAlign: TextAlign.center,
+        inputFormatters: [
+          FilteringTextInputFormatter.digitsOnly,
+          LengthLimitingTextInputFormatter(4),
+        ],
+        decoration: InputDecoration(labelText: label),
+      );
+  final ok = await showAppSheet<bool>(
+    context,
+    title: t.typePairs,
+    subtitle: '${run.style.displayName(bangla)} · ${run.color}',
+    builder: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
+      Text(t.typePairsHint, style: AppText.meta),
+      const SizedBox(height: 12),
+      if (sizes.length > 1) ...[
+        number(null, t.sameForAll, onChanged: (v) {
+          for (final c in ctrls.values) {
+            c.text = v;
+          }
+        }),
+        const SizedBox(height: 12),
+      ],
+      Wrap(spacing: 8, runSpacing: 12, children: [
+        for (final z in sizes) SizedBox(width: 72, child: number(ctrls[z], z)),
+      ]),
+    ]),
+    action: (ctx) =>
+        FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.save)),
+  );
+  if (ok == true) {
+    vm.setRun(run, {for (final e in ctrls.entries) e.key: int.tryParse(e.value.text) ?? 0});
+  }
+}
+
 class _InfoCard extends StatelessWidget {
   const _InfoCard({required this.canEdit});
   final bool canEdit;
@@ -415,30 +514,6 @@ class _InfoCard extends StatelessWidget {
     final d = vm.data!;
     final supplier = d.suppliers.where((x) => x.id == vm.supplierId).firstOrNull;
     final wh = d.warehouses.where((w) => w.id == vm.deliverToId).firstOrNull;
-
-    Future<void> pickSupplier() async {
-      final id = await showAppSheet<int>(
-        context,
-        title: t.chooseSupplier,
-        builder: (ctx) => Column(children: [
-          for (final x in d.suppliers)
-            ListRow(title: x.name, meta: x.phone, inset: 0, onTap: () => Navigator.pop(ctx, x.id)),
-        ]),
-      );
-      if (id != null) vm.setSupplier(id);
-    }
-
-    Future<void> pickWarehouse() async {
-      final id = await showAppSheet<int>(
-        context,
-        title: t.deliverTo,
-        builder: (ctx) => Column(children: [
-          for (final w in d.warehouses)
-            ListRow(title: w.name, inset: 0, onTap: () => Navigator.pop(ctx, w.id)),
-        ]),
-      );
-      if (id != null) vm.setDeliverTo(id);
-    }
 
     Future<void> editRef() async {
       final ctrl = TextEditingController(text: vm.partnerRef ?? '');
@@ -501,7 +576,13 @@ class _InfoCard extends StatelessWidget {
             padding: const EdgeInsets.only(bottom: 6),
             child: Row(children: [
               Expanded(
-                child: field(t.supplierLabel, supplier?.name ?? t.chooseSupplier, pickSupplier),
+                child: supplier == null
+                    ? PickField(
+                        label: t.supplierLabel,
+                        value: t.chooseSupplier,
+                        onTap: () => _pickSupplier(context, vm),
+                      )
+                    : field(t.supplierLabel, supplier.name, () => _pickSupplier(context, vm)),
               ),
             ]),
           ),
@@ -511,7 +592,7 @@ class _InfoCard extends StatelessWidget {
         ]),
         const SizedBox(height: 6),
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
-          Expanded(child: field(t.deliverTo, wh?.name ?? t.nothingHere, pickWarehouse)),
+          Expanded(child: field(t.deliverTo, wh?.name ?? t.nothingHere, () => _pickWarehouse(context, vm))),
           Expanded(child: field(t.challanNo, vm.po?.challanNo ?? t.nothingHere, null)),
         ]),
         if (vm.po?.billRef != null) ...[
@@ -555,51 +636,6 @@ class _OpenRun extends StatelessWidget {
       if (v != null && v >= 0) vm.setPrice(run, v);
     }
 
-    Future<void> typePairs() async {
-      final sizes = [for (final z in run.style.sizes) if (vm.variantOf(run, z) != null) z];
-      final ctrls = {
-        for (final z in sizes)
-          z: TextEditingController(text: (run.pairs[z] ?? 0) == 0 ? '' : '${run.pairs[z]}'),
-      };
-      Widget number(TextEditingController? c, String label, {ValueChanged<String>? onChanged}) =>
-          TextField(
-            controller: c,
-            onChanged: onChanged,
-            keyboardType: TextInputType.number,
-            textAlign: TextAlign.center,
-            inputFormatters: [
-              FilteringTextInputFormatter.digitsOnly,
-              LengthLimitingTextInputFormatter(4),
-            ],
-            decoration: InputDecoration(labelText: label),
-          );
-      final ok = await showAppSheet<bool>(
-        context,
-        title: t.typePairs,
-        subtitle: '${run.style.displayName(bangla)} · ${run.color}',
-        builder: (_) => Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-          Text(t.typePairsHint, style: AppText.meta),
-          const SizedBox(height: 12),
-          if (sizes.length > 1) ...[
-            number(null, t.sameForAll, onChanged: (v) {
-              for (final c in ctrls.values) {
-                c.text = v;
-              }
-            }),
-            const SizedBox(height: 12),
-          ],
-          Wrap(spacing: 8, runSpacing: 12, children: [
-            for (final z in sizes) SizedBox(width: 72, child: number(ctrls[z], z)),
-          ]),
-        ]),
-        action: (ctx) =>
-            FilledButton(onPressed: () => Navigator.pop(ctx, true), child: Text(t.save)),
-      );
-      if (ok == true) {
-        vm.setRun(run, {for (final e in ctrls.entries) e.key: int.tryParse(e.value.text) ?? 0});
-      }
-    }
-
     return AppCard(
       child: Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
         Row(crossAxisAlignment: CrossAxisAlignment.start, children: [
@@ -630,7 +666,7 @@ class _OpenRun extends StatelessWidget {
           Row(children: [
             Expanded(child: Text(t.sizeRunHint, style: AppText.meta)),
             TextButton(
-              onPressed: typePairs,
+              onPressed: () => _typePairs(context, vm, run),
               child: Text(t.typePairs,
                   style: AppText.bodyStrong.copyWith(color: AppColors.brand, fontSize: 13)),
             ),

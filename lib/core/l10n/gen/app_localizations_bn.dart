@@ -894,11 +894,6 @@ class AppLocalizationsBn extends AppLocalizations {
   }
 
   @override
-  String shortNote(int count, String po) {
-    return '$count জোড়া কম এসেছে। এগুলো $po-এ ব্যাকঅর্ডার হিসেবে খোলা থাকবে।';
-  }
-
-  @override
   String validateReceipt(int count) {
     return 'গ্রহণ নিশ্চিত ($count)';
   }
@@ -912,12 +907,6 @@ class AppLocalizationsBn extends AppLocalizations {
   String get alreadyFull => 'এই সাইজের সব জোড়া গোনা হয়ে গেছে।';
 
   @override
-  String get challanRequired => 'নিশ্চিত করতে সরবরাহকারীর চালান নং দিন।';
-
-  @override
-  String get receivedOk => 'গ্রহণ নিশ্চিত হয়েছে। স্টক আপডেট হয়েছে।';
-
-  @override
   String get purchaseError => 'হয়নি। ইন্টারনেট দেখে আবার চেষ্টা করুন।';
 
   @override
@@ -929,9 +918,6 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get rfqSaved => 'সেভ হয়েছে।';
-
-  @override
-  String get rfqSent => 'RFQ পাঠানো হয়েছে।';
 
   @override
   String get poConfirmed => 'অর্ডার কনফার্ম হয়েছে।';
@@ -1776,4 +1762,93 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get receivedLegend => 'প্রতি সাইজের নিচে: গৃহীত জোড়া';
+
+  @override
+  String get rfqStep1 => 'সরবরাহকারী ও ডেলিভারি';
+
+  @override
+  String get rfqStep2 => 'স্টাইল ও জোড়া';
+
+  @override
+  String get stepDone => 'সম্পন্ন';
+
+  @override
+  String get rfqNeedSupplier => 'ধাপ ১: এগোতে সরবরাহকারী বাছুন।';
+
+  @override
+  String get rfqNeedDeliverTo => 'ধাপ ১: পণ্য কোথায় ডেলিভারি হবে তা বাছুন।';
+
+  @override
+  String get rfqNeedStyle => 'ধাপ ২: যে স্টাইল কিনবেন তা যোগ করুন।';
+
+  @override
+  String get rfqNeedPairs => 'ধাপ ২: প্রতি সাইজে কত জোড়া তা দিন।';
+
+  @override
+  String get rfqReady =>
+      'ধাপ ৩: সরবরাহকারীকে RFQ পাঠান, অথবা পরে পাঠাতে ড্রাফট সেভ করুন।';
+
+  @override
+  String get saveDraft => 'ড্রাফট সেভ';
+
+  @override
+  String get chooseDeliverTo => 'ডেলিভারির জায়গা বাছুন';
+
+  @override
+  String rfqSentName(String name) {
+    return 'RFQ $name পাঠানো হয়েছে।';
+  }
+
+  @override
+  String rfqDraftSaved(String name) {
+    return 'RFQ $name ড্রাফট হিসেবে সেভ হয়েছে।';
+  }
+
+  @override
+  String rfqSentNoShare(String name) {
+    return 'RFQ $name পাঠানো হিসেবে চিহ্নিত হয়েছে। PDF এখানে শেয়ার করা যাচ্ছে না।';
+  }
+
+  @override
+  String get rcvStep1 => 'সরবরাহকারীর চালান';
+
+  @override
+  String get rcvStep1Hint => 'পণ্যের সঙ্গে আসা চালানের কাগজে নম্বরটি আছে।';
+
+  @override
+  String get rcvStep2 => 'কত জোড়া এসেছে গুনুন';
+
+  @override
+  String get rcvStep2Hint =>
+      'প্রতি জোড়া স্ক্যান করুন, অথবা − ও + দিয়ে সাইজ ধরে গুনুন।';
+
+  @override
+  String get allArrived => 'সব জোড়া এসেছে';
+
+  @override
+  String get allOfStyle => 'সব এসেছে';
+
+  @override
+  String get enterChallan => 'চালান নং দিন';
+
+  @override
+  String get rcvNeedChallan => 'ধাপ ১: এগোতে সরবরাহকারীর চালান নং দিন।';
+
+  @override
+  String get rcvNeedPairs => 'ধাপ ২: এগোতে অন্তত এক জোড়া গুনুন।';
+
+  @override
+  String rcvReadyFull(String po) {
+    return 'ধাপ ৩: নিশ্চিত করুন। $po-এর সব জোড়া এসেছে।';
+  }
+
+  @override
+  String rcvReadyShort(int count, String po) {
+    return 'ধাপ ৩: নিশ্চিত করুন। $count জোড়া কম, এগুলো $po-এ ব্যাকঅর্ডার হিসেবে খোলা থাকবে।';
+  }
+
+  @override
+  String rcvDone(int count, String place) {
+    return '$place-এর স্টকে $count জোড়া যোগ হয়েছে।';
+  }
 }

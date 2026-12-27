@@ -343,3 +343,36 @@ class LanguageToggle extends StatelessWidget {
     );
   }
 }
+
+/// Numbered heading for the steps of a form; a tick once the part is done.
+class StepTitle extends StatelessWidget {
+  const StepTitle(this.number, this.text, {super.key, required this.done});
+  final int number;
+  final String text;
+  final bool done;
+
+  @override
+  Widget build(BuildContext context) => Padding(
+        padding: const EdgeInsets.fromLTRB(2, 4, 2, 8),
+        child: Row(children: [
+          Container(
+            width: 24,
+            height: 24,
+            alignment: Alignment.center,
+            decoration: BoxDecoration(
+              color: done ? AppColors.success : AppColors.brand,
+              borderRadius: BorderRadius.circular(AppSpace.rButton),
+            ),
+            child: done
+                ? Icon(Icons.check,
+                    size: 16,
+                    color: AppColors.surface,
+                    semanticLabel: AppLocalizations.of(context).stepDone)
+                : Text('$number',
+                    style: AppText.bodyStrong.copyWith(fontSize: 13, color: AppColors.surface)),
+          ),
+          const SizedBox(width: 8),
+          Expanded(child: Text(text, style: AppText.section)),
+        ]),
+      );
+}

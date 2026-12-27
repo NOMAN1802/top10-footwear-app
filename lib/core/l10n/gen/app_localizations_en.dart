@@ -964,11 +964,6 @@ class AppLocalizationsEn extends AppLocalizations {
   }
 
   @override
-  String shortNote(int count, String po) {
-    return '$count pairs short. They stay open on $po as a backorder.';
-  }
-
-  @override
   String validateReceipt(int count) {
     return 'Validate receipt ($count)';
   }
@@ -980,13 +975,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get alreadyFull => 'All pairs of this size are already counted.';
-
-  @override
-  String get challanRequired =>
-      'Enter the supplier\'s challan no. to validate.';
-
-  @override
-  String get receivedOk => 'Receipt validated. Stock is updated.';
 
   @override
   String get purchaseError =>
@@ -1001,9 +989,6 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get rfqSaved => 'Saved.';
-
-  @override
-  String get rfqSent => 'RFQ sent.';
 
   @override
   String get poConfirmed => 'Order confirmed.';
@@ -1870,4 +1855,95 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get receivedLegend => 'Under each size: pairs received';
+
+  @override
+  String get rfqStep1 => 'Supplier and delivery';
+
+  @override
+  String get rfqStep2 => 'Styles and pairs';
+
+  @override
+  String get stepDone => 'Done';
+
+  @override
+  String get rfqNeedSupplier => 'Step 1: choose the supplier to go on.';
+
+  @override
+  String get rfqNeedDeliverTo =>
+      'Step 1: choose where the goods are delivered.';
+
+  @override
+  String get rfqNeedStyle => 'Step 2: add the styles you want to buy.';
+
+  @override
+  String get rfqNeedPairs => 'Step 2: enter the pairs for each size.';
+
+  @override
+  String get rfqReady =>
+      'Step 3: send the RFQ to the supplier, or save it as a draft for later.';
+
+  @override
+  String get saveDraft => 'Save draft';
+
+  @override
+  String get chooseDeliverTo => 'Choose delivery place';
+
+  @override
+  String rfqSentName(String name) {
+    return 'RFQ $name sent.';
+  }
+
+  @override
+  String rfqDraftSaved(String name) {
+    return 'RFQ $name saved as a draft.';
+  }
+
+  @override
+  String rfqSentNoShare(String name) {
+    return 'RFQ $name is marked as sent. The PDF can\'t be shared here.';
+  }
+
+  @override
+  String get rcvStep1 => 'Supplier\'s challan';
+
+  @override
+  String get rcvStep1Hint =>
+      'The number is on the delivery note that came with the goods.';
+
+  @override
+  String get rcvStep2 => 'Count the pairs that arrived';
+
+  @override
+  String get rcvStep2Hint => 'Scan each pair, or count each size with − and +.';
+
+  @override
+  String get allArrived => 'All pairs arrived';
+
+  @override
+  String get allOfStyle => 'All arrived';
+
+  @override
+  String get enterChallan => 'Enter challan no.';
+
+  @override
+  String get rcvNeedChallan =>
+      'Step 1: enter the supplier\'s challan no. to go on.';
+
+  @override
+  String get rcvNeedPairs => 'Step 2: count at least one pair to go on.';
+
+  @override
+  String rcvReadyFull(String po) {
+    return 'Step 3: validate. All $po pairs have arrived.';
+  }
+
+  @override
+  String rcvReadyShort(int count, String po) {
+    return 'Step 3: validate. $count pairs short stay open on $po as a backorder.';
+  }
+
+  @override
+  String rcvDone(int count, String place) {
+    return '$count pairs added to stock at $place.';
+  }
 }

@@ -11,8 +11,8 @@ import '../../widgets/sheet.dart';
 import '../sell/scan.dart';
 
 /// 12 Receive goods (Receive.dc.html, AppFlow J6 steps 4–5): challan no.,
-/// scan pairs, count per style · colour (tap to count by size), progress,
-/// backorder note, Validate receipt.
+/// then count by scanning or per size, then Validate receipt. The footer says
+/// which step is next.
 class ReceiveScreen extends StatelessWidget {
   const ReceiveScreen({super.key, required this.poId});
   final int poId;
@@ -35,10 +35,14 @@ class _ReceiveView extends StatefulWidget {
 
 class _ReceiveViewState extends State<_ReceiveView> {
   final _challan = TextEditingController();
+  final _challanFocus = FocusNode();
+  final _scroll = ScrollController();
 
   @override
   void dispose() {
     _challan.dispose();
+    _challanFocus.dispose();
+    _scroll.dispose();
     super.dispose();
   }
 
@@ -78,42 +82,50 @@ class _ReceiveViewState extends State<_ReceiveView> {
         error: vm.error,
         hasData: po != null,
         onRetry: vm.load,
-        builder: (_) => Column(children: [
+        builder: (_) => ListView(controller: _scroll, children: [
           Container(
             color: AppColors.surface,
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Column(children: [
-              Row(children: [
-                Text(t.supplierChallanNo, style: AppText.body),
-                const SizedBox(width: 12),
-                Expanded(
-                  child: SizedBox(
-                    height: 44,
-                    child: TextField(
-                      controller: _challan,
-                      onChanged: vm.setChallan,
-                      textCapitalization: TextCapitalization.characters,
-                      decoration: const InputDecoration(hintText: 'CH-0000'),
-                    ),
-                  ),
-                ),
-              ]),
-              const SizedBox(height: 10),
-              SizedBox(
-                width: double.infinity,
-                child: FilledButton.icon(
-                  onPressed: _scan,
-                  icon: const Icon(Icons.qr_code_scanner, size: 18),
-                  label: Text(t.scanNextPair),
-                ),
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              StepTitle(1, t.rcvStep1, done: vm.challan.trim().isNotEmpty),
+              Text(t.rcvStep1Hint, style: AppText.meta),
+              const SizedBox(height: 12),
+              TextField(
+                controller: _challan,
+                focusNode: _challanFocus,
+                onChanged: vm.setChallan,
+                textCapitalization: TextCapitalization.characters,
+                decoration: InputDecoration(labelText: t.supplierChallanNo, hintText: 'CH-0000'),
               ),
             ]),
           ),
+          const SizedBox(height: 8),
           Container(
             color: AppColors.surface,
-            margin: const EdgeInsets.only(top: 8),
-            padding: const EdgeInsets.fromLTRB(16, 12, 16, 12),
-            child: Column(children: [
+            padding: const EdgeInsets.fromLTRB(16, 10, 16, 12),
+            child: Column(crossAxisAlignment: CrossAxisAlignment.start, children: [
+              StepTitle(2, t.rcvStep2, done: vm.thisReceipt > 0),
+              Text(t.rcvStep2Hint, style: AppText.meta),
+              const SizedBox(height: 12),
+              Row(children: [
+                Expanded(
+                  child: OutlinedButton.icon(
+                    style: _tight,
+                    onPressed: _scan,
+                    icon: const Icon(Icons.qr_code_scanner, size: 18),
+                    label: Text(t.scanNextPair, textAlign: TextAlign.center),
+                  ),
+                ),
+                const SizedBox(width: 10),
+                Expanded(
+                  child: OutlinedButton(
+                    style: _tight,
+                    onPressed: vm.short > 0 ? () => vm.fill(vm.groups) : null,
+                    child: Text(t.allArrived, textAlign: TextAlign.center),
+                  ),
+                ),
+              ]),
+              const SizedBox(height: 14),
               Row(children: [
                 Expanded(
                   child: Text(t.pairsReceivedOf(vm.receivedTotal, vm.ordered),
@@ -134,53 +146,67 @@ class _ReceiveViewState extends State<_ReceiveView> {
             ]),
           ),
           const SizedBox(height: 8),
-          Expanded(
-            child: ListView(children: [
-              for (final (i, g) in vm.groups.indexed) ...[
-                _GroupRow(index: i, group: g, bangla: s.bangla),
-                if (vm.expanded == i)
-                  for (final (v, l) in g.lines)
-                    Container(
-                      color: AppColors.bg,
-                      padding: const EdgeInsets.fromLTRB(32, 6, 16, 6),
-                      child: Row(children: [
-                        Expanded(child: Text(t.sizeN(v.size), style: AppText.body)),
-                        _Stepper(
-                          done: vm.counted(l),
-                          total: l.qty,
-                          onMinus: (vm.now[l.variantId] ?? 0) > 0 ? () => vm.remove(l) : null,
-                          onPlus: vm.counted(l) < l.qty ? () => vm.add(l) : null,
-                        ),
-                      ]),
+          for (final (i, g) in vm.groups.indexed) ...[
+            _GroupRow(index: i, group: g, bangla: s.bangla),
+            if (vm.expanded == i)
+              for (final (v, l) in g.lines)
+                Container(
+                  color: AppColors.bg,
+                  padding: const EdgeInsets.fromLTRB(32, 6, 16, 6),
+                  child: Row(children: [
+                    Expanded(child: Text(t.sizeN(v.size), style: AppText.body)),
+                    _Stepper(
+                      done: vm.counted(l),
+                      total: l.qty,
+                      onMinus: (vm.now[l.variantId] ?? 0) > 0 ? () => vm.remove(l) : null,
+                      onPlus: vm.counted(l) < l.qty ? () => vm.add(l) : null,
                     ),
-              ],
-            ]),
-          ),
+                  ]),
+                ),
+          ],
         ]),
       ),
       bottomNavigationBar: po == null
           ? null
-          : FooterBar(
-              helper: vm.short > 0 && vm.thisReceipt > 0
-                  ? t.shortNote(vm.short, po.name)
-                  : (vm.thisReceipt > 0 && vm.challan.trim().isEmpty ? t.challanRequired : null),
-              child: FilledButton(
-                onPressed: vm.canValidate
-                    ? () async {
-                        final ok = await vm.validate();
-                        if (!context.mounted) return;
-                        if (ok) {
-                          _toast(t.receivedOk);
-                          context.pop(true);
-                        } else {
-                          _toast(t.purchaseError);
-                        }
-                      }
-                    : null,
-                child: Text(t.validateReceipt(vm.thisReceipt)),
-              ),
-            ),
+          : vm.challan.trim().isEmpty
+              ? FooterBar(
+                  helper: t.rcvNeedChallan,
+                  child: FilledButton(
+                    onPressed: _enterChallan,
+                    child: Text(t.enterChallan),
+                  ),
+                )
+              : FooterBar(
+                  helper: vm.thisReceipt == 0
+                      ? t.rcvNeedPairs
+                      : vm.short > 0
+                          ? t.rcvReadyShort(vm.short, po.name)
+                          : t.rcvReadyFull(po.name),
+                  child: FilledButton(
+                    onPressed: vm.canValidate ? _validate : null,
+                    child: Text(t.validateReceipt(vm.thisReceipt)),
+                  ),
+                ),
     );
+  }
+
+  static final _tight =
+      OutlinedButton.styleFrom(padding: const EdgeInsets.symmetric(horizontal: 6));
+
+  /// The field may be scrolled out of the list, so go there first.
+  void _enterChallan() {
+    _scroll.jumpTo(0);
+    WidgetsBinding.instance.addPostFrameCallback((_) => _challanFocus.requestFocus());
+  }
+
+  Future<void> _validate() async {
+    final t = AppLocalizations.of(context);
+    final vm = context.read<ReceiveViewModel>();
+    final n = vm.thisReceipt;
+    final ok = await vm.validate();
+    if (!mounted) return;
+    _toast(ok ? t.rcvDone(n, vm.deliverTo?.name ?? '') : t.purchaseError);
+    if (ok) context.pop(true);
   }
 }
 
@@ -198,7 +224,7 @@ class _GroupRow extends StatelessWidget {
     final range = sizes.length == 1 ? sizes.single : '${sizes.first}–${sizes.last}';
     final done = vm.groupCounted(group);
     final total = vm.groupOrdered(group);
-    final hasNew = group.lines.any((x) => (vm.now[x.$1.id] ?? 0) > 0);
+    final open = vm.expanded == index;
     return Material(
       color: AppColors.surface,
       child: InkWell(
@@ -215,12 +241,17 @@ class _GroupRow extends StatelessWidget {
                     style: AppText.meta),
               ]),
             ),
-            _Stepper(
-              done: done,
-              total: total,
-              onMinus: hasNew ? () => vm.removeFromGroup(group) : null,
-              onPlus: done < total ? () => vm.addToGroup(group) : null,
-            ),
+            if (done < total)
+              TextButton(
+                onPressed: () => vm.fill([group]),
+                child: Text(t.allOfStyle,
+                    style: AppText.bodyStrong.copyWith(color: AppColors.brand, fontSize: 13)),
+              ),
+            Text('$done / $total',
+                style: AppText.bodyStrong
+                    .copyWith(color: done >= total ? AppColors.success : AppColors.ink)),
+            const SizedBox(width: 4),
+            Icon(open ? Icons.expand_less : Icons.expand_more, size: 20, color: AppColors.muted),
           ]),
         ),
       ),
