@@ -2,30 +2,15 @@ import '../../models/pos.dart';
 import '../../models/stock.dart';
 import '../../models/user.dart';
 import '../repositories/auth_repository.dart';
+import 'odoo_access_repository.dart';
 import 'odoo_client.dart';
 import 'odoo_context.dart';
 import 'odoo_fields.dart';
 
-/// Odoo groups → app roles (Schema.md §4). The management group is a
-/// custom group the client's admin creates; its XML id is to be confirmed.
-class OdooRoleGroups {
-  const OdooRoleGroups({
-    this.posUser = 'point_of_sale.group_pos_user',
-    this.posManager = 'point_of_sale.group_pos_manager',
-    this.purchaseUser = 'purchase.group_purchase_user',
-    this.management = 'top10_app.group_management',
-  });
-  final String posUser;
-  final String posManager;
-  final String purchaseUser;
-  final String management;
-}
-
 /// Sign-in per Schema.md §3 and TRD.md §4 Login.
 class OdooAuthRepository implements AuthRepository {
-  OdooAuthRepository(this.ctx, {this.groups = const OdooRoleGroups()});
+  OdooAuthRepository(this.ctx);
   final OdooContext ctx;
-  final OdooRoleGroups groups;
   OdooClient get _c => ctx.client;
 
   @override
@@ -48,19 +33,20 @@ class OdooAuthRepository implements AuthRepository {
     Future<bool> has(String g) async =>
         await _c.call('res.users', 'has_group', [g]) == true;
 
-    final roles = <Role>{
-      if (await has(groups.management)) Role.management,
-      if (await has(groups.posManager))
-        Role.outletManager
-      else if (await has(groups.posUser))
-        Role.cashier,
-      if (await has(groups.purchaseUser)) Role.purchaseOfficer,
+    final mine = <String>{
+      for (final g in [
+        OdooGroups.posUser, OdooGroups.posManager, OdooGroups.purchaseUser,
+        OdooGroups.management, OdooGroups.admin, OdooGroups.custom,
+      ])
+        if (await has(g)) g,
     };
-    // Management reads POS data but never sells (Schema.md §4).
-    if (roles.contains(Role.management)) roles.remove(Role.cashier);
+    final roles = OdooGroups.roles(mine.contains);
     if (roles.isEmpty) throw const AuthException('no_outlet');
 
     await _loadOutlets();
+    final access = !mine.contains(OdooGroups.custom)
+        ? null
+        : {for (final f in AppFunction.values) if (await has(OdooGroups.of(f))) f};
     final sells = roles.contains(Role.cashier) || roles.contains(Role.outletManager);
     final configIds = ctx.configs.map((c) => c.id).toList();
     // Sellers see the outlets of the counters Odoo lets them use; the others
@@ -76,6 +62,7 @@ class OdooAuthRepository implements AuthRepository {
       roles: roles,
       allowedConfigIds: configIds,
       allowedWarehouseIds: warehouseIds,
+      access: access,
     );
     ctx.user = user;
     return user;

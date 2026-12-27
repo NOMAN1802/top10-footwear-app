@@ -17,6 +17,10 @@ class Env {
   static const String odooUrl = String.fromEnvironment('ODOO_URL');
   static const String odooDb = String.fromEnvironment('ODOO_DB');
 
+  /// Minutes after the shift start a check-in still counts as on time
+  /// (PRD.md §7: 10 until the client confirms).
+  static const int lateGraceMinutes = int.fromEnvironment('LATE_GRACE_MIN', defaultValue: 10);
+
   /// PIN that opens Server settings (`--dart-define=ADMIN_PIN=…`). The demo
   /// build uses 0000; an Odoo build without one keeps the screen locked.
   static const String _adminPin = String.fromEnvironment('ADMIN_PIN');

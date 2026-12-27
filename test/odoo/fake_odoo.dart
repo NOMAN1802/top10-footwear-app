@@ -30,13 +30,67 @@ class FakeOdoo implements HttpClientAdapter {
     {'id': 7, 'name': 'Nasrin Akter', 'login': 'nasrin', 'groups': {'point_of_sale.group_pos_user', 'point_of_sale.group_pos_manager'}},
     {'id': 8, 'name': 'Kamal Hossain', 'login': 'kamal', 'groups': {'purchase.group_purchase_user'}},
     {'id': 9, 'name': 'Farhana Chowdhury', 'login': 'farhana', 'groups': {'point_of_sale.group_pos_user', 'top10_app.group_management'}},
+    {'id': 10, 'name': 'Arif Kabir', 'login': 'arif', 'groups': {'top10_app.group_admin'}},
   ];
+
+  /// Whether the client's `top10_app` add-on is installed.
+  bool addon = true;
+
+  /// XML id → res.groups id, in ir.model.data.
+  late final groupIds = <String, int>{
+    for (final (i, g) in [
+      'point_of_sale.group_pos_user', 'point_of_sale.group_pos_manager',
+      'purchase.group_purchase_user', 'stock.group_stock_user', 'account.group_account_invoice',
+      'top10_app.group_management', 'top10_app.group_admin', 'top10_app.group_custom_access',
+      for (final f in [
+        'sell', 'exchange_return', 'refund_only', 'close_day', 'view_stock', 'receive_goods',
+        'purchase', 'reports', 'others_attendance', 'employee_details', 'user_access',
+      ])
+        'top10_app.fn_$f',
+    ].indexed)
+      g: 20 + i,
+  };
+
+  // ---- hr ----
+  final employees = <Map<String, dynamic>>[
+    {'id': 31, 'name': 'Rahim Uddin', 'barcode': 'EMP-0031', 'job_id': [2, 'Cashier'], 'job_title': 'Cashier', 'address_id': [71, 'Dhanmondi'], 'department_id': false, 'mobile_phone': '01712345678', 'resource_calendar_id': [5, 'Day'], 'parent_id': [32, 'Nasrin Akter'], 'user_id': [6, 'Rahim Uddin'], 'pin': '1111'},
+    {'id': 32, 'name': 'Nasrin Akter', 'barcode': false, 'job_id': false, 'job_title': 'Manager', 'address_id': [71, 'Dhanmondi'], 'department_id': false, 'mobile_phone': false, 'resource_calendar_id': [5, 'Day'], 'parent_id': false, 'user_id': [7, 'Nasrin Akter'], 'pin': '2222'},
+    {'id': 33, 'name': 'Popy Akter', 'barcode': 'EMP-0033', 'job_id': [3, 'Salesman'], 'job_title': 'Salesman', 'address_id': false, 'department_id': [8, 'Gulshan'], 'mobile_phone': false, 'resource_calendar_id': false, 'parent_id': false, 'user_id': false, 'pin': '3333'},
+  ];
+  final attendances = <Map<String, dynamic>>[];
+  bool timeOff = true;
+  final leaves = <Map<String, dynamic>>[
+    {'employee_id': [32, 'Nasrin Akter'], 'request_date_from': '2026-12-06', 'request_date_to': '2026-12-08', 'holiday_status_id': [1, 'Casual leave'], 'state': 'validate'},
+  ];
+
+  Map<String, dynamic> _userRow(Map<String, dynamic> u) => {
+        'id': u['id'],
+        'name': u['name'],
+        'login': u['login'],
+        'active': u['active'] ?? true,
+        'groups_id': [for (final g in u['groups'] as Set) if (groupIds[g] != null) groupIds[g]],
+        'x_warehouse_ids': u['x_warehouse_ids'] ?? [1],
+      };
+
+  void _writeUser(Map<String, dynamic> u, Map<String, dynamic> v) {
+    for (final c in (v.remove('groups_id') as List?) ?? const []) {
+      final g = groupIds.entries.firstWhere((e) => e.value == (c as List)[1]).key;
+      final set = {...(u['groups'] as Set).cast<String>()};
+      c[0] == 4 ? set.add(g) : set.remove(g);
+      u['groups'] = set;
+    }
+    final wh = v.remove('x_warehouse_ids') as List?;
+    if (wh != null) u['x_warehouse_ids'] = (wh.single as List)[2];
+    v.remove('password');
+    u.addAll(v);
+  }
+
   int? currentUid;
 
   final warehouses = [
-    {'id': 1, 'name': 'Dhanmondi', 'code': 'DH', 'lot_stock_id': [11, 'DH/Stock']},
-    {'id': 2, 'name': 'Gulshan', 'code': 'GL', 'lot_stock_id': [12, 'GL/Stock']},
-    {'id': 9, 'name': 'Central Warehouse', 'code': 'CW', 'lot_stock_id': [19, 'CW/Stock']},
+    {'id': 1, 'name': 'Dhanmondi', 'code': 'DH', 'lot_stock_id': [11, 'DH/Stock'], 'partner_id': [71, 'Dhanmondi']},
+    {'id': 2, 'name': 'Gulshan', 'code': 'GL', 'lot_stock_id': [12, 'GL/Stock'], 'partner_id': [70, 'Head office']},
+    {'id': 9, 'name': 'Central Warehouse', 'code': 'CW', 'lot_stock_id': [19, 'CW/Stock'], 'partner_id': [70, 'Head office']},
   ];
   final pickingTypes = {101: 1, 102: 2, 201: 1, 209: 9};
   final configs = [
@@ -218,6 +272,89 @@ class FakeOdoo implements HttpClientAdapter {
       case ('res.users', 'has_group'):
         final me = users.firstWhere((u) => u['id'] == currentUid);
         return (me['groups'] as Set).contains(args[0]);
+      case ('ir.model.data', 'search_read'):
+        return [
+          for (final e in groupIds.entries)
+            if (addon || !e.key.startsWith('top10_app'))
+              {'module': e.key.split('.').first, 'name': e.key.split('.').last, 'res_id': e.value},
+        ];
+      case ('res.users', 'fields_get'):
+        return {if (addon) 'x_warehouse_ids': {'type': 'many2many'}};
+      case ('res.users', 'search_read'):
+        final d = (kw['domain'] as List).first as List;
+        return [for (final u in users) if (d[0] != 'id' || u['id'] == d[2]) _userRow(u)];
+      case ('res.users', 'search_count'):
+        final d = args[0] as List;
+        return users.where((u) => u['login'] == d[0][2] && u['id'] != d[1][2]).length;
+      case ('res.users', 'create'):
+        final u = <String, dynamic>{'id': 100 + users.length, 'groups': <String>{}};
+        users.add(u);
+        _writeUser(u, Map<String, dynamic>.from(args[0] as Map));
+        return u['id'];
+      case ('res.users', 'write'):
+        for (final id in args[0] as List) {
+          _writeUser(users.firstWhere((u) => u['id'] == id), Map<String, dynamic>.from(args[1] as Map));
+        }
+        return true;
+      case ('hr.employee', 'search_read'):
+        final dom = kw['domain'] as List? ?? const [];
+        final fields = (kw['fields'] as List).cast<String>();
+        // hr.employee.public, which users without HR rights read, has none.
+        if (currentUid == 6 && fields.contains('barcode')) {
+          throw _OdooError('odoo.exceptions.AccessError', 'barcode');
+        }
+        return [
+          for (final e in employees)
+            if (dom.every((d) {
+              final v = e[d[0]];
+              return (v is List ? v.first : v) == d[2];
+            }))
+              {for (final f in fields) f: e[f]},
+        ];
+      case ('hr.employee', 'write'):
+        for (final id in args[0] as List) {
+          final v = Map<String, dynamic>.from(args[1] as Map);
+          for (final k in ['job_id', 'address_id', 'department_id', 'parent_id', 'user_id', 'resource_calendar_id']) {
+            if (v[k] is int) v[k] = [v[k], v[k] == 3 ? 'Salesman' : 'X'];
+          }
+          employees.firstWhere((e) => e['id'] == id).addAll(v);
+        }
+        return true;
+      case ('hr.employee', 'attendance_manual'):
+        final e = employees.firstWhere((e) => e['id'] == (args[0] as List).first);
+        final own = (e['user_id'] is List) && (e['user_id'] as List).first == currentUid;
+        if (args.length < 3 ? !own : args[2] != e['pin']) return {'warning': 'Wrong PIN'};
+        final open = attendances
+            .where((a) => (a['employee_id'] as List).first == e['id'] && a['check_out'] == false)
+            .firstOrNull;
+        if (open != null) {
+          open['check_out'] = '2026-12-07 13:00:00';
+        } else {
+          attendances.add({'id': 900 + attendances.length, 'employee_id': [e['id'], e['name']], 'check_in': '2026-12-07 04:22:00', 'check_out': false});
+        }
+        return {'action': {'type': 'ir.actions.client'}};
+      case ('hr.department', 'search_read'):
+        return [if (((kw['domain'] as List).first as List)[2] == 'Gulshan') {'id': 8}];
+      case ('hr.job', 'search_read'):
+        return [{'id': 2, 'name': 'Cashier'}, {'id': 3, 'name': 'Salesman'}];
+      case ('hr.attendance', 'search_read'):
+        final dom = kw['domain'] as List;
+        return attendances
+            .where((a) => (dom[0][2] as List).contains((a['employee_id'] as List).first) &&
+                (a['check_in'] as String).compareTo(dom[1][2] as String) >= 0 &&
+                (a['check_in'] as String).compareTo(dom[2][2] as String) < 0)
+            .toList();
+      case ('hr.leave', 'search_read'):
+        if (!timeOff) throw _OdooError('builtins.KeyError', 'hr.leave');
+        return leaves;
+      case ('resource.calendar', 'search_read'):
+        return [{'id': 5, 'name': 'Day'}];
+      case ('resource.calendar.attendance', 'search_read'):
+        return [
+          for (final d in ['5', '6', '0', '1', '2', '3']) // Friday (4) off
+            for (final (a, b) in [(10.0, 14.0), (15.0, 19.0)])
+              {'calendar_id': [5, 'Day'], 'dayofweek': d, 'hour_from': a, 'hour_to': b},
+        ];
       case ('stock.warehouse', 'search_read'):
         return warehouses;
       case ('pos.config', 'search_read'):

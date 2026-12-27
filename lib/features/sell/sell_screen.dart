@@ -7,6 +7,7 @@ import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme.dart';
 import '../../models/catalog.dart';
 import '../../models/stock.dart';
+import '../../models/user.dart';
 import '../../state/pos_vm.dart';
 import '../../state/session_vm.dart';
 import '../../widgets/components.dart';
@@ -317,6 +318,9 @@ class _SizeCell extends StatelessWidget {
 class _Cart extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
+    // Pairs coming back with nothing going out is a refund, not an exchange.
+    final refundBlocked = context.select<PosViewModel, bool>((p) => !p.isEmpty && p.pairsOut == 0) &&
+        !(context.read<SessionViewModel>().user?.can(AppFunction.refundOnly) ?? false);
     final t = AppLocalizations.of(context);
     final pos = context.watch<PosViewModel>();
     return Container(
@@ -395,9 +399,11 @@ class _Cart extends StatelessWidget {
           FooterBar(
             helper: pos.isEmpty
                 ? null
-                : t.totalInclVat(Fmt.money(pos.total), Fmt.plain(pos.vat.abs())),
+                : refundBlocked
+                    ? t.askManagerRefund
+                    : t.totalInclVat(Fmt.money(pos.total), Fmt.plain(pos.vat.abs())),
             child: FilledButton(
-              onPressed: pos.isEmpty ? null : () => context.push('/payment'),
+              onPressed: pos.isEmpty || refundBlocked ? null : () => context.push('/payment'),
               child: Text(pos.total < 0
                   ? t.refundAmount(Fmt.money(-pos.total))
                   : t.chargeAmount(Fmt.money(pos.total))),

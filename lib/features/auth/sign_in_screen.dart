@@ -31,6 +31,7 @@ class _SignInScreenState extends State<SignInScreen> {
 
   String _error(AppLocalizations t, String code) => switch (code) {
     'bad_credentials' => t.errBadCredentials,
+    'blocked' => t.errBlocked,
     'no_outlet' => t.errNoOutlet,
     'expired' => t.errExpired,
     'timeout' => t.errTimeout,

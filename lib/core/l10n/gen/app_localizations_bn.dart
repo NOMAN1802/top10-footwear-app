@@ -62,7 +62,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get demoUsersHint =>
-      'cashier, manager, purchase অথবা management · পাসওয়ার্ড 1234';
+      'cashier, manager, purchase, management বা admin · পাসওয়ার্ড 1234 · হাজিরা পিন 1234';
 
   @override
   String get back => 'ফিরে যান';
@@ -104,8 +104,7 @@ class AppLocalizationsBn extends AppLocalizations {
   String get counterClosed => 'বন্ধ';
 
   @override
-  String get counterClosedHint =>
-      'কাউন্টার এখনো খোলা হয়নি। ওপেনিং ক্যাশ পরের বিল্ডে আসবে।';
+  String get counterClosedHint => 'শুরুর ক্যাশ গুনে কাউন্টার খুলুন।';
 
   @override
   String openedAt(String time, String cash) {
@@ -1099,4 +1098,682 @@ class AppLocalizationsBn extends AppLocalizations {
   @override
   String get errOfflineNoCopy =>
       'সংযোগ নেই, আর এই স্ক্রিনটি এখনও ফোনে সংরক্ষিত হয়নি।';
+
+  @override
+  String get errBlocked => 'এই ইউজার ব্লক করা আছে। অ্যাডমিনকে বলুন।';
+
+  @override
+  String get checkInFirst => 'আগে চেক ইন করুন, তারপর কাউন্টার খুলুন।';
+
+  @override
+  String get navStaff => 'স্টাফ';
+
+  @override
+  String get navUsers => 'ইউজার';
+
+  @override
+  String get attendance => 'হাজিরা';
+
+  @override
+  String get myAttendance => 'আমার হাজিরা';
+
+  @override
+  String get employees => 'কর্মচারী';
+
+  @override
+  String get checkIn => 'চেক ইন';
+
+  @override
+  String get checkOut => 'চেক আউট';
+
+  @override
+  String get staffCheckIn => 'স্টাফ চেক ইন';
+
+  @override
+  String get notCheckedIn => 'চেক ইন হয়নি';
+
+  @override
+  String inAt(String time) {
+    return 'ইন $time';
+  }
+
+  @override
+  String outAt(String time) {
+    return 'আউট $time';
+  }
+
+  @override
+  String shiftAt(String shift, String place) {
+    return 'শিফট $shift · $place';
+  }
+
+  @override
+  String shiftOnly(String shift) {
+    return 'শিফট $shift';
+  }
+
+  @override
+  String get noEmployeeLinked =>
+      'আপনার লগইন এখনো কোনো কর্মচারীর সাথে যুক্ত নয়। অ্যাডমিনকে বলুন।';
+
+  @override
+  String get attendanceOffline => 'হাজিরার জন্য সংযোগ লাগবে।';
+
+  @override
+  String get attendanceFailed => 'হাজিরা সেভ হয়নি। আবার চেষ্টা করুন।';
+
+  @override
+  String checkedInAt(String name, String time) {
+    return '$name চেক ইন $time';
+  }
+
+  @override
+  String checkedOutAt(String name, String time) {
+    return '$name চেক আউট $time';
+  }
+
+  @override
+  String get tapYourName => 'আপনার নামে চাপুন';
+
+  @override
+  String staffN(int count) {
+    return '$count জন';
+  }
+
+  @override
+  String get staffUnit => 'জন';
+
+  @override
+  String get enterPin => '4 সংখ্যার হাজিরা পিন দিন';
+
+  @override
+  String get wrongPinTry => 'ভুল পিন। আবার দিন।';
+
+  @override
+  String get clearAll => 'মুছুন';
+
+  @override
+  String get deleteDigit => 'শেষ সংখ্যা মুছুন';
+
+  @override
+  String checkInAtTime(String time) {
+    return '$time-এ চেক ইন';
+  }
+
+  @override
+  String checkOutAtTime(String time) {
+    return '$time-এ চেক আউট';
+  }
+
+  @override
+  String get thisWeek => 'এই সপ্তাহ';
+
+  @override
+  String get thisMonth => 'এই মাস';
+
+  @override
+  String get lastMonth => 'গত মাস';
+
+  @override
+  String get stPresent => 'উপস্থিত';
+
+  @override
+  String get stOnTime => 'সময়মতো';
+
+  @override
+  String get stLate => 'দেরি';
+
+  @override
+  String stLateMin(int min) {
+    return 'দেরি $min মিনিট';
+  }
+
+  @override
+  String get stAbsent => 'অনুপস্থিত';
+
+  @override
+  String get stLeave => 'ছুটিতে';
+
+  @override
+  String get stOff => 'সাপ্তাহিক ছুটি';
+
+  @override
+  String get stPending => 'এখনো সময় হয়নি';
+
+  @override
+  String get stOffOrPending => 'ছুটি বা সময় হয়নি';
+
+  @override
+  String get noCheckIn => 'চেক ইন নেই';
+
+  @override
+  String get inOutHours => 'ইন · আউট · ঘণ্টা';
+
+  @override
+  String get inOut => 'ইন · আউট';
+
+  @override
+  String get daysUnit => 'দিন';
+
+  @override
+  String get workDays => 'কর্মদিবস';
+
+  @override
+  String daysN(int count) {
+    return '$count দিন';
+  }
+
+  @override
+  String get hoursWorked => 'কাজের ঘণ্টা';
+
+  @override
+  String hoursMin(int h, String m) {
+    return '$hঘ $mমি';
+  }
+
+  @override
+  String hoursShort(String h) {
+    return '$h ঘণ্টা';
+  }
+
+  @override
+  String get recentDays => 'সাম্প্রতিক দিন';
+
+  @override
+  String get tapDayHint => 'সময় দেখতে দিনে চাপুন';
+
+  @override
+  String get prevMonth => 'আগের মাস';
+
+  @override
+  String get nextMonth => 'পরের মাস';
+
+  @override
+  String get staffToday => 'আজকের স্টাফ';
+
+  @override
+  String presentOf(int here, int all) {
+    return '$all জনের মধ্যে $here জন উপস্থিত';
+  }
+
+  @override
+  String get staffByOutlet => 'আউটলেট অনুযায়ী স্টাফ';
+
+  @override
+  String get presentToday => 'আজ উপস্থিত';
+
+  @override
+  String get searchStaff => 'নাম, ফোন বা কর্মচারী আইডি';
+
+  @override
+  String get noStaffFound => 'কোনো কর্মচারী পাওয়া যায়নি';
+
+  @override
+  String get noOutletSet => 'আউটলেট ঠিক করা নেই';
+
+  @override
+  String appRole(String role) {
+    return 'অ্যাপ: $role';
+  }
+
+  @override
+  String get appLogin => 'অ্যাপ লগইন আছে';
+
+  @override
+  String get noAppLogin => 'অ্যাপ লগইন নেই';
+
+  @override
+  String get edit => 'এডিট';
+
+  @override
+  String get change => 'বদলান';
+
+  @override
+  String get employeeId => 'কর্মচারী আইডি';
+
+  @override
+  String get jobPosition => 'পদ';
+
+  @override
+  String get outletLabel => 'আউটলেট';
+
+  @override
+  String get mobile => 'মোবাইল';
+
+  @override
+  String get joined => 'যোগদান';
+
+  @override
+  String get shift => 'শিফট';
+
+  @override
+  String get weeklyOff => 'সাপ্তাহিক ছুটি';
+
+  @override
+  String get managerLabel => 'ম্যানেজার';
+
+  @override
+  String get appAccess => 'অ্যাপ অ্যাক্সেস';
+
+  @override
+  String loginRoleLine(String login, String role) {
+    return 'লগইন $login · $role';
+  }
+
+  @override
+  String get noAppLoginHint => 'ইনি আউটলেটের ফোনে পিন দিয়ে চেক ইন করেন।';
+
+  @override
+  String get editEmployee => 'কর্মচারীর তথ্য এডিট';
+
+  @override
+  String get nameLabel => 'নাম';
+
+  @override
+  String get nameRequired => 'নাম দিন।';
+
+  @override
+  String get newPin => 'নতুন হাজিরা পিন (4 সংখ্যা)';
+
+  @override
+  String get newPinHint => 'খালি রাখলে আগের পিন থাকবে';
+
+  @override
+  String get pinFourDigits => 'পিন 4 সংখ্যার হতে হবে।';
+
+  @override
+  String get saved => 'সেভ হয়েছে।';
+
+  @override
+  String get saveFailed => 'সেভ হয়নি। সংযোগ দেখে আবার চেষ্টা করুন।';
+
+  @override
+  String get moveOutletNote => 'আজ থেকে হাজিরা নতুন আউটলেটে গণনা হবে।';
+
+  @override
+  String get usersTitle => 'ইউজার ও অ্যাক্সেস';
+
+  @override
+  String appUsersN(int count) {
+    return '$count জন অ্যাপ ইউজার';
+  }
+
+  @override
+  String get addUser => 'ইউজার যোগ';
+
+  @override
+  String get roleCashier => 'ক্যাশিয়ার';
+
+  @override
+  String get roleOutletManager => 'আউটলেট ম্যানেজার';
+
+  @override
+  String get rolePurchaseOfficer => 'পারচেজ অফিসার';
+
+  @override
+  String get roleManagement => 'ম্যানেজমেন্ট';
+
+  @override
+  String get roleAdmin => 'অ্যাডমিন';
+
+  @override
+  String get blocked => 'ব্লক করা';
+
+  @override
+  String get blockUser => 'ইউজার ব্লক করুন';
+
+  @override
+  String get unblockUser => 'ব্লক তুলে নিন';
+
+  @override
+  String blockAsk(String name) {
+    return '$name-কে ব্লক করবেন? আর সাইন ইন করতে পারবেন না।';
+  }
+
+  @override
+  String get userBlocked => 'ইউজার ব্লক হয়েছে।';
+
+  @override
+  String get userUnblocked => 'ইউজার আবার সাইন ইন করতে পারবেন।';
+
+  @override
+  String editAccess(String login) {
+    return 'অ্যাক্সেস এডিট · $login';
+  }
+
+  @override
+  String get roleLabel => 'ভূমিকা (নিচের সুইচ ঠিক করে)';
+
+  @override
+  String get outletsAllowed => 'যে আউটলেটে কাজ করতে পারবেন';
+
+  @override
+  String get pickOneOutlet => 'অন্তত একটি আউটলেট বাছুন।';
+
+  @override
+  String get groupSales => 'বিক্রি';
+
+  @override
+  String get groupStock => 'স্টক ও ক্রয়';
+
+  @override
+  String get groupStaff => 'রিপোর্ট ও স্টাফ';
+
+  @override
+  String get fnSell => 'বিক্রি ও পেমেন্ট নেওয়া';
+
+  @override
+  String get fnExchange => 'এক্সচেঞ্জ / ফেরত';
+
+  @override
+  String get fnRefund => 'এক্সচেঞ্জ ছাড়া টাকা ফেরত';
+
+  @override
+  String get fnRefundHint => 'বন্ধ থাকলে ম্যানেজারের অনুমতি লাগবে';
+
+  @override
+  String get fnCloseDay => 'দিন বন্ধ';
+
+  @override
+  String get fnViewStock => 'স্টক দেখা';
+
+  @override
+  String get fnReceive => 'মাল গ্রহণ (চালান)';
+
+  @override
+  String get fnPurchase => 'RFQ, PO ও ভেন্ডর বিল';
+
+  @override
+  String get fnReports => 'রিপোর্ট';
+
+  @override
+  String get fnOthersAttendance => 'অন্যদের হাজিরা';
+
+  @override
+  String get fnOthersAttendanceHint => 'নিজের হাজিরা সব সময় চালু';
+
+  @override
+  String get fnEmployeeDetails => 'কর্মচারীর তথ্য';
+
+  @override
+  String get fnUserAccess => 'ইউজার ও অ্যাক্সেস';
+
+  @override
+  String get nextSignInNote =>
+      'ইউজার পরেরবার সাইন ইন করলে পরিবর্তন কার্যকর হবে।';
+
+  @override
+  String get ownAccessNote =>
+      'নিজের অ্যাডমিন অ্যাক্সেস বাদ দেওয়া বা নিজেকে ব্লক করা যায় না।';
+
+  @override
+  String get adminOnlyNote => 'শুধু অ্যাডমিন এই ইউজার বদলাতে পারবেন।';
+
+  @override
+  String get loginTaken => 'এই ইউজারনেম আগে থেকেই আছে।';
+
+  @override
+  String get addonMissing =>
+      'Odoo-তে অ্যাপের অ্যাক্সেস অ্যাড-অন নেই। আইটি-কে ইনস্টল করতে বলুন।';
+
+  @override
+  String get firstPassword => 'প্রথম পাসওয়ার্ড (অন্তত 8 অক্ষর)';
+
+  @override
+  String get passwordShort => 'অন্তত 8 অক্ষর দিন।';
+
+  @override
+  String get loginRequired => 'ফাঁকা ছাড়া ইউজারনেম দিন।';
+
+  @override
+  String get linkEmployee => 'কর্মচারী';
+
+  @override
+  String get linkEmployeeHint => 'লগইন হাজিরার সাথে যুক্ত হয়';
+
+  @override
+  String get notLinked => 'যুক্ত নয়';
+
+  @override
+  String get askManagerRefund =>
+      'এক্সচেঞ্জ ছাড়া টাকা ফেরত শুধু ম্যানেজার দিতে পারেন।';
+
+  @override
+  String get other => 'অন্যান্য';
+
+  @override
+  String get paymentSplit => 'পেমেন্টের ভাগ';
+
+  @override
+  String get pairsByCategory => 'ক্যাটাগরি অনুযায়ী বিক্রি (জোড়া)';
+
+  @override
+  String get salesByOutlet => 'আউটলেট অনুযায়ী বিক্রি';
+
+  @override
+  String get takaSales => '৳ বিক্রি';
+
+  @override
+  String get takaReceived => '৳ গৃহীত';
+
+  @override
+  String get outletsWord => 'আউটলেট';
+
+  @override
+  String get nothingYet => 'এখনো দেখানোর কিছু নেই।';
+
+  @override
+  String get purchaseOrders => 'ক্রয় অর্ডার';
+
+  @override
+  String get changeOutlet => 'আউটলেট বদলান';
+
+  @override
+  String get purchasesBySupplier => 'সরবরাহকারী অনুযায়ী কেনা';
+
+  @override
+  String get takaPurchases => '৳ কেনা';
+
+  @override
+  String get stockByOutlet => 'আউটলেট অনুযায়ী স্টক';
+
+  @override
+  String get ordersWord => 'অর্ডার';
+
+  @override
+  String get purchasesTrend => 'কেনার ধারা';
+
+  @override
+  String staffAtOutletJobs(String staff, String jobs) {
+    return '$staff · $jobs';
+  }
+
+  @override
+  String get generateReport => 'রিপোর্ট তৈরি';
+
+  @override
+  String get generateReportHint =>
+      'ধরন, তারিখ ও আউটলেট বেছে PDF বা CSV শেয়ার করুন';
+
+  @override
+  String get reportType => 'রিপোর্টের ধরন';
+
+  @override
+  String get rkSales => 'বিক্রির রিপোর্ট';
+
+  @override
+  String get rkPurchases => 'ক্রয়ের রিপোর্ট';
+
+  @override
+  String get rkStock => 'স্টক রিপোর্ট';
+
+  @override
+  String get rkAttendance => 'হাজিরার রিপোর্ট';
+
+  @override
+  String get rkSalesHint =>
+      'বিক্রি, জোড়া, ক্যাটাগরি, পেমেন্ট মাধ্যম, বেশি বিক্রি';
+
+  @override
+  String get rkPurchasesHint =>
+      'সরবরাহকারী অনুযায়ী কনফার্ম অর্ডার, চালান ও বিল নং সহ';
+
+  @override
+  String get rkStockHint => 'এখনকার জোড়া, কম ও শেষ সাইজ';
+
+  @override
+  String get rkAttendanceHint =>
+      'জনপ্রতি উপস্থিত, দেরি, অনুপস্থিত, ছুটি ও ঘণ্টা';
+
+  @override
+  String get datesLabel => 'তারিখ';
+
+  @override
+  String get customDates => 'তারিখ বাছুন';
+
+  @override
+  String stockAsOf(String when) {
+    return '$when পর্যন্ত স্টক';
+  }
+
+  @override
+  String generatedAt(String when) {
+    return 'তৈরি $when';
+  }
+
+  @override
+  String get printReport => 'প্রিন্ট';
+
+  @override
+  String get summaryLabel => 'সারাংশ';
+
+  @override
+  String get byDay => 'দিন অনুযায়ী';
+
+  @override
+  String get byMonth => 'মাস অনুযায়ী';
+
+  @override
+  String get dateCol => 'তারিখ';
+
+  @override
+  String get outletCol => 'আউটলেট';
+
+  @override
+  String get amountCol => 'পরিমাণ (৳)';
+
+  @override
+  String get supplierCol => 'সরবরাহকারী';
+
+  @override
+  String get orderCol => 'অর্ডার';
+
+  @override
+  String get challanCol => 'চালান';
+
+  @override
+  String get billCol => 'বিল';
+
+  @override
+  String get statusCol => 'অবস্থা';
+
+  @override
+  String get avgOrder => 'গড় অর্ডার';
+
+  @override
+  String get nameCol => 'নাম';
+
+  @override
+  String get inCol => 'ইন';
+
+  @override
+  String get outCol => 'আউট';
+
+  @override
+  String get hoursCol => 'ঘণ্টা';
+
+  @override
+  String get sizesLowCol => 'কম সাইজ';
+
+  @override
+  String get sizesOutCol => 'শেষ সাইজ';
+
+  @override
+  String get costValue => 'ক্রয়মূল্যে দাম (৳)';
+
+  @override
+  String get stylesLabel => 'স্টাইল';
+
+  @override
+  String get stockByStyle => 'স্টাইল অনুযায়ী স্টক';
+
+  @override
+  String get notPrintedReport => 'প্রিন্টার খোলা যায়নি।';
+
+  @override
+  String get purchasesByOutlet => 'গন্তব্য অনুযায়ী কেনা';
+
+  @override
+  String get nothingInPeriod => 'এই সময়ে কিছু নেই।';
+
+  @override
+  String get typePairs => 'জোড়া টাইপ করুন';
+
+  @override
+  String get typePairsHint => 'প্রতি সাইজে কত জোড়া। না লাগলে খালি রাখুন।';
+
+  @override
+  String get sameForAll => 'সব সাইজে একই';
+
+  @override
+  String get keepRfq => 'RFQ রাখুন';
+
+  @override
+  String cancelRfqAsk(String name) {
+    return '$name বাতিল করবেন? অ্যাপ থেকে ফেরানো যাবে না।';
+  }
+
+  @override
+  String get rfqCancelled => 'RFQ বাতিল হয়েছে।';
+
+  @override
+  String get unsavedTitle => 'সেভ না করে বের হবেন?';
+
+  @override
+  String get unsavedBody => 'এই RFQ-এর পরিবর্তনগুলো থাকবে না।';
+
+  @override
+  String get leaveAction => 'বের হন';
+
+  @override
+  String get stayAction => 'থাকুন';
+
+  @override
+  String get billDate => 'বিলের তারিখ';
+
+  @override
+  String get billNoRequired => 'সরবরাহকারীর বিল নং দিন।';
+
+  @override
+  String billCreated(String ref) {
+    return 'বিল $ref তৈরি হয়েছে।';
+  }
+
+  @override
+  String get sharePo => 'PO শেয়ার';
+
+  @override
+  String get pickColour => 'রং বাছুন';
+
+  @override
+  String get searchStyles => 'স্টাইলের নাম বা কোড';
+
+  @override
+  String get pickStyleFirst => 'স্টাইল ও রং বাছুন';
+
+  @override
+  String get viewOnly => 'শুধু দেখা যাবে';
+
+  @override
+  String get receivedLegend => 'প্রতি সাইজের নিচে: গৃহীত জোড়া';
 }

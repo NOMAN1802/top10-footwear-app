@@ -127,9 +127,19 @@ class OdooReportRepository implements ReportRepository {
 
   @override
   Future<PeriodReport> periodReport(ReportPeriod period,
-      {required List<int> configIds, List<int>? warehouseIds}) async {
-    final buckets = reportBuckets(period, DateTime.now());
+          {required List<int> configIds, List<int>? warehouseIds}) =>
+      _report(period, reportBuckets(period, DateTime.now()), configIds, warehouseIds);
+
+  @override
+  Future<PeriodReport> rangeReport(DateTime from, DateTime to,
+          {required List<int> configIds, List<int>? warehouseIds}) =>
+      _report(ReportPeriod.custom, rangeBuckets(from, to, DateTime.now()), configIds, warehouseIds);
+
+  Future<PeriodReport> _report(ReportPeriod period, List<ReportBucket> buckets,
+      List<int> configIds, List<int>? warehouseIds) async {
     final from = buckets.first.from, to = buckets.last.to;
+    // Whole months can be grouped by the server; a picked range may start
+    // mid-month, so it is read per day.
     final monthly = period == ReportPeriod.months12;
 
     final summary = await rangeSummary(from, to, configIds: configIds);
@@ -143,6 +153,12 @@ class OdooReportRepository implements ReportRepository {
       ..._range('date_order', from, to),
       if (warehouseIds != null) ['picking_type_id.warehouse_id', 'in', warehouseIds],
     ], monthly: monthly);
+
+    final byConfig = configIds.isEmpty
+        ? const <Map<String, dynamic>>[]
+        : await _c.readGroup('pos.order',
+            domain: [['config_id', 'in', configIds], ..._range('date_order', from, to)],
+            fields: ['amount_total:sum'], groupBy: ['config_id']);
 
     double inBucket(Map<DateTime, double> m, ReportBucket b) => m.entries
         .where((e) => !e.key.isBefore(b.from) && !e.key.isAfter(b.to))
@@ -174,6 +190,10 @@ class OdooReportRepository implements ReportRepository {
       pairsBySize: bySize,
       salesByCategory: byCat,
       pairsByStyle: byStyle,
+      salesByConfig: {
+        for (final g in byConfig)
+          if (m2oId(g['config_id']) != null) m2oId(g['config_id'])!: dbl(g['amount_total']),
+      },
     );
   }
 }

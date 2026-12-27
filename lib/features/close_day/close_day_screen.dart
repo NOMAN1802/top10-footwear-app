@@ -6,6 +6,7 @@ import '../../core/format.dart';
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme.dart';
 import '../../models/pos.dart';
+import '../../state/attendance_vms.dart';
 import '../../state/pos_vm.dart';
 import '../../state/session_vm.dart';
 import '../../widgets/components.dart';
@@ -220,11 +221,13 @@ class _CloseDayScreenState extends State<CloseDayScreen> {
           onPressed: !canClose || pos.pendingSync > 0
               ? null
               : () async {
+                  final att = context.read<MyAttendanceViewModel>();
                   setState(() => _busy = true);
                   await pos.closeCounter(
                     countedCash: _counted,
                     note: needsReason ? _reason.text.trim() : null,
                   );
+                  await att.checkOutIfIn();
                   pos.reset();
                   await s.signOut();
                 },

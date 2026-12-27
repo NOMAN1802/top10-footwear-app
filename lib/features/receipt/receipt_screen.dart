@@ -9,6 +9,7 @@ import '../../core/receipt.dart';
 import '../../core/theme.dart';
 import '../../data/printing/receipt_printer.dart';
 import '../../models/pos.dart';
+import '../../models/user.dart';
 import '../../state/pos_vm.dart';
 import '../../state/session_vm.dart';
 import '../../widgets/components.dart';
@@ -144,7 +145,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
       ),
       bottomNavigationBar: FooterBar(
         child: Row(children: [
-          if (o.amountTotal > 0 && o.kind != OrderKind.refund)
+          if (o.amountTotal > 0 &&
+              o.kind != OrderKind.refund &&
+              context.read<SessionViewModel>().user!.can(AppFunction.exchangeReturn))
             Expanded(
               child: OutlinedButton(
                 onPressed: () => showReturnSheet(context, o),
@@ -155,7 +158,9 @@ class _ReceiptScreenState extends State<ReceiptScreen> {
             const SizedBox(width: 10),
             Expanded(
               child: FilledButton(
-                onPressed: () => context.pushReplacement('/sell'),
+                onPressed: () => context.read<SessionViewModel>().user!.sells
+                    ? context.pushReplacement('/sell')
+                    : context.go('/sales'),
                 child: Text(t.nextCustomer),
               ),
             ),
@@ -195,6 +200,8 @@ class _ReturnSheetState extends State<_ReturnSheet> {
     final pos = context.read<PosViewModel>();
     final lines = widget.order.lines.where((l) => l.qty > 0).toList();
     final any = _qty.values.any((q) => q > 0);
+    final mayRefund =
+        context.read<SessionViewModel>().user?.can(AppFunction.refundOnly) ?? false;
     final refund = lines.fold<double>(0, (a, l) => a + (_qty[l.variantId] ?? 0) * l.priceUnit);
     return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
       Text(t.returnHint, style: AppText.meta),
@@ -221,7 +228,7 @@ class _ReturnSheetState extends State<_ReturnSheet> {
       Row(children: [
         Expanded(
           child: OutlinedButton(
-            onPressed: !any
+            onPressed: !any || !mayRefund
                 ? null
                 : () {
                     pos.startReturn(widget.order, _qty);
@@ -246,6 +253,10 @@ class _ReturnSheetState extends State<_ReturnSheet> {
           ),
         ),
       ]),
+      if (!mayRefund) ...[
+        const SizedBox(height: 8),
+        Text(t.askManagerRefund, style: AppText.meta),
+      ],
     ]);
   }
 }

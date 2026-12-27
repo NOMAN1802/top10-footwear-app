@@ -10,7 +10,8 @@ import '../../models/purchase.dart';
 import '../../models/stock.dart';
 
 /// RFQ / PO as an A4 PDF for the supplier (AppFlow J6 step 2). Shared from
-/// the phone (WhatsApp, email); Odoo's own mail composer isn't used.
+/// the phone (WhatsApp, email); Odoo's own mail composer isn't used. Long
+/// orders run on to more pages.
 Future<Uint8List> buildRfqPdf({
   required PurchaseOrder po,
   required Supplier supplier,
@@ -45,11 +46,16 @@ Future<Uint8List> buildRfqPdf({
         e.value.fold<double>(0, (a, l) => a + l.subtotal)));
   }
 
-  doc.addPage(pw.Page(
+  doc.addPage(pw.MultiPage(
     pageFormat: PdfPageFormat.a4,
     margin: const pw.EdgeInsets.all(36),
     theme: pw.ThemeData.withFont(base: font, bold: font),
-    build: (_) => pw.Column(crossAxisAlignment: pw.CrossAxisAlignment.start, children: [
+    crossAxisAlignment: pw.CrossAxisAlignment.start,
+    footer: (c) => c.pagesCount < 2
+        ? pw.SizedBox()
+        : pw.Text('${po.name} · ${c.pageNumber} / ${c.pagesCount}',
+            style: const pw.TextStyle(fontSize: 9, color: PdfColors.grey700)),
+    build: (_) => [
       pw.Text(company, style: pw.TextStyle(fontSize: 16, fontWeight: pw.FontWeight.bold)),
       pw.SizedBox(height: 4),
       pw.Text(rfq ? 'Request for quotation ${po.name}' : 'Purchase order ${po.name}',
@@ -99,7 +105,7 @@ Future<Uint8List> buildRfqPdf({
               style: pw.TextStyle(fontWeight: pw.FontWeight.bold)),
         ]),
       ),
-    ]),
+    ],
   ));
   return doc.save();
 }

@@ -253,52 +253,179 @@ class HBarList extends StatelessWidget {
   }
 }
 
-/// Stacked share bar + legend (Home payment split, UISpec.md §2 order).
-class SplitBar extends StatelessWidget {
-  const SplitBar({super.key, required this.parts, this.percent = false});
+/// One slice of a [DonutChart]. [text] is the figure in the legend.
+class DonutPart {
+  const DonutPart(this.label, this.value, this.color, {this.text});
+  final String label;
+  final double value;
+  final Color color;
+  final String? text;
+}
 
-  /// Legend shows each part's share (Reports) instead of its amount (Home).
-  final bool percent;
+/// Donut with the total in the middle and an amount beside every slice
+/// (UISpec.md §6): never colour alone, at most five slices. Tapping a slice
+/// or its legend row rings it and shows its share in the middle.
+class DonutChart extends StatefulWidget {
+  const DonutChart({
+    super.key,
+    required this.parts,
+    required this.center,
+    required this.centerLabel,
+    this.extra = const [],
+    this.emptyText,
+  });
+  final List<DonutPart> parts;
+  final String center;
+  final String centerLabel;
 
-  /// (label, value, colour) in fixed chart order.
-  final List<(String, double, Color)> parts;
+  /// Rows under the legend with no slice, e.g. hours worked.
+  final List<(String, String)> extra;
+
+  /// Shown instead of the chart when every value is zero.
+  final String? emptyText;
+
+  /// Up to five [rows] keep their order, so that a category or outlet has
+  /// the same colour on every screen. More become the biggest four + "Other".
+  static List<DonutPart> top(List<(String, double)> rows, String otherLabel,
+      {required String Function(double value, double total) text,
+      List<Color> colors = AppColors.chartSlots}) {
+    final total = rows.fold<double>(0, (a, r) => a + (r.$2 > 0 ? r.$2 : 0));
+    if (rows.length <= 5) {
+      return [
+        for (final (i, r) in rows.indexed)
+          if (r.$2 > 0) DonutPart(r.$1, r.$2, colors[i], text: text(r.$2, total)),
+      ];
+    }
+    final sorted = rows.where((r) => r.$2 > 0).toList()..sort((a, b) => b.$2.compareTo(a.$2));
+    final keep = sorted.length <= 5 ? sorted : sorted.take(4).toList();
+    final rest = sorted.skip(keep.length).fold<double>(0, (a, r) => a + r.$2);
+    return [
+      for (final (i, r) in keep.indexed)
+        DonutPart(r.$1, r.$2, AppColors.chartSlots[i], text: text(r.$2, total)),
+      if (rest > 0) DonutPart(otherLabel, rest, AppColors.chart5, text: text(rest, total)),
+    ];
+  }
+
+  @override
+  State<DonutChart> createState() => _DonutChartState();
+}
+
+class _DonutChartState extends State<DonutChart> {
+  int? _selected;
+
+  @override
+  void didUpdateWidget(DonutChart old) {
+    super.didUpdateWidget(old);
+    if (old.parts.length != widget.parts.length) _selected = null;
+  }
+
+  void _tap(int? i) => setState(() => _selected = _selected == i ? null : i);
 
   @override
   Widget build(BuildContext context) {
-    final total = parts.fold<double>(0, (a, p) => a + (p.$2 > 0 ? p.$2 : 0));
-    return Column(crossAxisAlignment: CrossAxisAlignment.stretch, children: [
-      ClipRRect(
-        borderRadius: BorderRadius.circular(4),
-        child: SizedBox(
-          height: 8,
+    final parts = widget.parts;
+    // Returns can make a figure negative; a slice can't be.
+    double v(DonutPart p) => p.value > 0 ? p.value : 0;
+    final total = parts.fold<double>(0, (a, p) => a + v(p));
+    if (total <= 0 && widget.emptyText != null) {
+      return Text(widget.emptyText!, style: AppText.meta);
+    }
+    final shown = [for (final (i, p) in parts.indexed) if (v(p) > 0) i];
+    final sel = _selected != null && _selected! < parts.length ? parts[_selected!] : null;
+    final share = sel == null || total <= 0 ? 0 : (v(sel) / total * 100).round();
+    Widget legend(int i) {
+      final p = parts[i];
+      return InkWell(
+        onTap: () => _tap(i),
+        child: Padding(
+          padding: const EdgeInsets.symmetric(vertical: 3),
           child: Row(children: [
-            for (final p in parts)
-              if (p.$2 > 0 && total > 0)
-                Expanded(flex: (p.$2 / total * 1000).round().clamp(1, 1000), child: Container(color: p.$3)),
-            if (total <= 0) Expanded(child: Container(color: AppColors.line)),
+            Container(width: 10, height: 10, color: p.color),
+            const SizedBox(width: 6),
+            Expanded(
+              child: Text(p.label,
+                  maxLines: 1,
+                  overflow: TextOverflow.ellipsis,
+                  style: (i == _selected ? AppText.bodyStrong : AppText.body)
+                      .copyWith(fontSize: 13)),
+            ),
+            const SizedBox(width: 6),
+            Text(p.text ?? Fmt.pairs(p.value), style: AppText.bodyStrong.copyWith(fontSize: 13)),
+          ]),
+        ),
+      );
+    }
+
+    return Row(children: [
+      SizedBox(
+        width: 116,
+        height: 116,
+        child: Semantics(
+          label: parts.map((p) => '${p.label} ${p.text ?? Fmt.pairs(p.value)}').join(', '),
+          child: Stack(alignment: Alignment.center, children: [
+            PieChart(
+              PieChartData(
+                startDegreeOffset: -90,
+                centerSpaceRadius: 38,
+                sectionsSpace: shown.length > 1 ? 1.5 : 0,
+                pieTouchData: PieTouchData(touchCallback: (e, r) {
+                  final i = r?.touchedSection?.touchedSectionIndex ?? -1;
+                  if (e is FlTapUpEvent && i >= 0 && i < shown.length) _tap(shown[i]);
+                }),
+                sections: total <= 0
+                    ? [
+                        PieChartSectionData(
+                            value: 1, color: AppColors.line, radius: 18, showTitle: false),
+                      ]
+                    : [
+                        for (final i in shown)
+                          PieChartSectionData(
+                            value: v(parts[i]),
+                            color: parts[i].color,
+                            radius: i == _selected ? 20 : 18,
+                            showTitle: false,
+                            borderSide: i == _selected
+                                ? const BorderSide(color: AppColors.ink, width: 2)
+                                : BorderSide.none,
+                          ),
+                      ],
+              ),
+              duration: Duration.zero,
+            ),
+            IgnorePointer(
+              child: SizedBox(
+                width: 70,
+                child: Column(mainAxisSize: MainAxisSize.min, children: [
+                  FittedBox(
+                    child: Text(sel == null ? widget.center : '$share%',
+                        style: AppText.title.copyWith(fontWeight: FontWeight.w700)),
+                  ),
+                  Text(sel?.label ?? widget.centerLabel,
+                      style: AppText.micro.copyWith(fontSize: 10),
+                      textAlign: TextAlign.center,
+                      maxLines: 1,
+                      overflow: TextOverflow.ellipsis),
+                ]),
+              ),
+            ),
           ]),
         ),
       ),
-      const SizedBox(height: 8),
-      Wrap(runSpacing: 4, children: [
-        for (final p in parts)
-          SizedBox(
-            width: 150,
-            child: Row(children: [
-              Container(width: 10, height: 10, color: p.$3),
-              const SizedBox(width: 6),
-              Expanded(child: Text(p.$1, style: AppText.meta.copyWith(color: AppColors.ink2))),
-              Text(
-                  percent
-                      ? '${total <= 0 ? 0 : (p.$2 / total * 100).round()}%'
-                      : Fmt.pairs(p.$2),
-                  style: percent
-                      ? AppText.bodyStrong.copyWith(fontSize: 13)
-                      : AppText.meta.copyWith(color: AppColors.ink)),
-              const SizedBox(width: 12),
-            ]),
-          ),
-      ]),
+      const SizedBox(width: 14),
+      Expanded(
+        child: Column(children: [
+          for (var i = 0; i < parts.length; i++) legend(i),
+          for (final (l, x) in widget.extra)
+            Padding(
+              padding: const EdgeInsets.symmetric(vertical: 3),
+              child: Row(children: [
+                const SizedBox(width: 16),
+                Expanded(child: Text(l, style: AppText.body.copyWith(fontSize: 13))),
+                Text(x, style: AppText.bodyStrong.copyWith(fontSize: 13)),
+              ]),
+            ),
+        ]),
+      ),
     ]);
   }
 }

@@ -30,9 +30,10 @@ class MockAuthRepository implements AuthRepository {
   Future<AppUser> signIn({required String login, required String password}) =>
       _later(() {
         final u = db.users.where((u) => u.login == login.trim().toLowerCase());
-        if (u.isEmpty || password != MockDb.mockPassword) {
+        if (u.isEmpty || password != (db.passwords[u.first.uid] ?? MockDb.mockPassword)) {
           throw const AuthException('bad_credentials');
         }
+        if (!u.first.active) throw const AuthException('blocked');
         return u.first;
       });
 
@@ -187,6 +188,15 @@ class MockPurchaseRepository implements PurchaseRepository {
       .purchaseOrders
       .where((p) => badges == null || badges.contains(p.badge))
       .toList());
+
+  @override
+  Future<List<PurchaseOrder>> confirmedBetween(DateTime from, DateTime to,
+          {List<int>? warehouseIds}) =>
+      _server(db, () => [
+            for (var d = to; !d.isBefore(from); d = DateTime(d.year, d.month, d.day - 1))
+              for (final w in warehouseIds ?? [for (final x in db.warehouses) x.id])
+                ...db.confirmedOn(d, w),
+          ]);
 
   @override
   Future<PurchaseOrder?> order(int id) =>
@@ -377,8 +387,17 @@ class MockReportRepository implements ReportRepository {
   @override
   Future<PeriodReport> periodReport(ReportPeriod period,
           {required List<int> configIds, List<int>? warehouseIds}) =>
+      _report(period, () => reportBuckets(period, db.now()), configIds, warehouseIds);
+
+  @override
+  Future<PeriodReport> rangeReport(DateTime from, DateTime to,
+          {required List<int> configIds, List<int>? warehouseIds}) =>
+      _report(ReportPeriod.custom, () => rangeBuckets(from, to, db.now()), configIds, warehouseIds);
+
+  Future<PeriodReport> _report(ReportPeriod period, List<ReportBucket> Function() makeBuckets,
+          List<int> configIds, List<int>? warehouseIds) =>
       _server(db, () {
-        final buckets = reportBuckets(period, db.now());
+        final buckets = makeBuckets();
         final whs = warehouseIds ?? db.warehouses.map((w) => w.id).toList();
         final variants = {for (final v in db.variants) v.id: v};
         final styles = {for (final s in db.styles) s.id: s};
@@ -386,6 +405,7 @@ class MockReportRepository implements ReportRepository {
         final bySize = <String, int>{};
         final byCat = <int, double>{};
         final byStyle = <int, int>{};
+        final byConfig = <int, double>{};
         var purchases = 0.0;
         final filled = <ReportBucket>[];
         for (final b in buckets) {
@@ -395,6 +415,7 @@ class MockReportRepository implements ReportRepository {
               for (final o in db.ordersOn(d, c)) {
                 all.add(o);
                 sales += o.amountTotal;
+                byConfig[c] = (byConfig[c] ?? 0) + o.amountTotal;
                 for (final l in o.lines) {
                   final v = variants[l.variantId];
                   if (v == null) continue;
@@ -406,7 +427,7 @@ class MockReportRepository implements ReportRepository {
               }
             }
             for (final w in whs) {
-              buy += db.purchaseSpendOn(d, w);
+              buy += db.confirmedOn(d, w).fold(0.0, (a, p) => a + p.amountTotal);
             }
           }
           purchases += buy;
@@ -420,6 +441,7 @@ class MockReportRepository implements ReportRepository {
           pairsBySize: bySize,
           salesByCategory: byCat,
           pairsByStyle: byStyle,
+          salesByConfig: byConfig,
         );
       });
 }

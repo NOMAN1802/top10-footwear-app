@@ -8,15 +8,18 @@ import 'local/snapshot_store.dart';
 import 'local/offline_queue.dart';
 import 'mock/mock_db.dart';
 import 'mock/mock_repositories.dart';
+import 'mock/mock_staff.dart';
 import 'odoo/odoo_client.dart';
 import 'odoo/odoo_context.dart';
 import 'odoo/session_store.dart';
 import 'odoo/odoo_repositories.dart';
+import 'repositories/access_repository.dart';
 import 'repositories/auth_repository.dart';
 import 'repositories/catalog_repository.dart';
 import 'repositories/pos_repository.dart';
 import 'repositories/purchase_repository.dart';
 import 'repositories/report_repository.dart';
+import 'repositories/staff_repository.dart';
 import 'repositories/stock_repository.dart';
 
 /// The single switch between mock and Odoo data (TRD.md §3).
@@ -29,6 +32,8 @@ class Repositories {
     required this.queue,
     required this.purchase,
     required this.report,
+    required this.staff,
+    required this.access,
     this.mockDb,
     this.odoo,
     required this.snapshots,
@@ -81,6 +86,13 @@ class Repositories {
   final PurchaseRepository purchase;
   final ReportRepository report;
 
+  /// The demo clock in the mock build, the phone's clock otherwise.
+  DateTime now() => mockDb?.now() ?? DateTime.now();
+
+  /// Employees and attendance; needs a connection.
+  final StaffRepository staff;
+  final AccessRepository access;
+
   factory Repositories.mock(
       [MockDb? db, PendingOrderStore? store, SnapshotStore? snapshots, SettingsStore? settings]) {
     final d = db ?? MockDb();
@@ -95,6 +107,8 @@ class Repositories {
       queue: PosRepositoryWithQueue(MockPosRepository(d), store ?? MemoryPendingOrderStore()),
       purchase: MockPurchaseRepository(d),
       report: CachedReportRepository(MockReportRepository(d), snaps),
+      staff: MockStaffRepository(d),
+      access: MockAccessRepository(d),
     );
   }
 
@@ -113,6 +127,8 @@ class Repositories {
       queue: PosRepositoryWithQueue(OdooPosRepository(ctx), store),
       purchase: OdooPurchaseRepository(ctx),
       report: CachedReportRepository(OdooReportRepository(ctx, catalog), snaps),
+      staff: OdooStaffRepository(ctx),
+      access: OdooAccessRepository(ctx),
     );
   }
 

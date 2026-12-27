@@ -5,6 +5,7 @@ import '../../models/pos.dart';
 import '../../models/purchase.dart';
 import '../../models/stock.dart';
 import '../../models/user.dart';
+import 'mock_staff.dart';
 
 /// In-memory data in Odoo 13 shapes (Schema.md). Ids, names and states use
 /// Odoo's conventions so the Odoo repositories can replace this with no
@@ -27,16 +28,14 @@ class MockDb {
 
   static const mockPassword = '1234';
 
-  final users = const <AppUser>[
-    AppUser(uid: 6, name: 'Rahim Uddin', login: 'cashier', roles: {Role.cashier},
-        allowedConfigIds: [1], allowedWarehouseIds: [1]),
-    AppUser(uid: 7, name: 'Nasrin Akter', login: 'manager', roles: {Role.outletManager},
-        allowedConfigIds: [1], allowedWarehouseIds: [1]),
-    AppUser(uid: 8, name: 'Kamal Hossain', login: 'purchase', roles: {Role.purchaseOfficer},
-        allowedConfigIds: [], allowedWarehouseIds: [1, 2, 3, 4]),
-    AppUser(uid: 9, name: 'Farhana Chowdhury', login: 'management', roles: {Role.management},
-        allowedConfigIds: [1, 2, 3], allowedWarehouseIds: [1, 2, 3, 4]),
-  ];
+  /// App users; "Users & access" changes this list.
+  final users = <AppUser>[...seedUsers];
+
+  /// Passwords set in "Add user"; everyone else has [mockPassword].
+  final passwords = <int, String>{};
+
+  /// Employees, schedules and attendance.
+  late final MockStaff staff = MockStaff(now);
 
   final warehouses = const <Warehouse>[
     Warehouse(id: 1, name: 'Dhanmondi Outlet', code: 'DHN', lotStockId: 11),
@@ -276,31 +275,66 @@ class MockDb {
 
   final purchaseOrders = <PurchaseOrder>[];
 
-  /// Confirmed purchase amount (incl. VAT) delivered to [warehouseId] and
-  /// ordered on [day]: the seeded POs for recent weeks, plus seeded older
-  /// history so 12-month charts have data. Central Warehouse buys most.
-  double purchaseSpendOn(DateTime day, int warehouseId) {
-    final d = DateTime(day.year, day.month, day.day);
-    final today = DateTime(now().year, now().month, now().day);
-    if (d.isAfter(today)) return 0;
-    var sum = 0.0;
-    for (final p in purchaseOrders) {
-      final o = DateTime(p.dateOrder.year, p.dateOrder.month, p.dateOrder.day);
-      if (o == d &&
-          p.deliverToId == warehouseId &&
-          (p.state == PoState.purchase || p.state == PoState.done)) {
-        sum += p.amountTotal;
-      }
-    }
-    if (today.difference(d).inDays > 20) {
-      final rng = Random(d.millisecondsSinceEpoch ~/ 86400000 * 17 + warehouseId * 101);
-      final central = warehouses.firstWhere((w) => w.id == warehouseId).isOutlet == false;
-      if (rng.nextDouble() < (central ? 0.35 : 0.2)) {
+  final _oldOrders = <(DateTime, int), List<PurchaseOrder>>{};
+
+  /// Finished orders from before the seeded ones, so that 12-month charts
+  /// and reports have data. Central Warehouse buys most.
+  List<PurchaseOrder> _olderOrders(DateTime d, int warehouseId) =>
+      _oldOrders.putIfAbsent((d, warehouseId), () {
+        final n = now();
+        if (DateTime(n.year, n.month, n.day).difference(d).inDays <= 20) return const [];
+        final rng = Random(DateTime.utc(d.year, d.month, d.day).millisecondsSinceEpoch ~/ 86400000 * 17 +
+            warehouseId * 101);
+        final central = !warehouses.firstWhere((w) => w.id == warehouseId).isOutlet;
+        if (rng.nextDouble() >= (central ? 0.35 : 0.2)) return const [];
         final (lo, hi) = central ? (150000, 350000) : (60000, 180000);
-        sum += ((lo + rng.nextInt(hi - lo)) / 10).round() * 10.0;
-      }
-    }
-    return sum;
+        final target = lo + rng.nextInt(hi - lo);
+        final lines = <PoLine>[];
+        final style = styles[rng.nextInt(styles.length)];
+        final sizes = variants
+            .where((v) => v.styleId == style.id && v.color == style.colors.first)
+            .toList();
+        final each = (target / 1.15 / style.cost / sizes.length).round().clamp(1, 60);
+        for (final v in sizes) {
+          lines.add(PoLine(
+            variantId: v.id,
+            qty: each,
+            qtyReceived: each,
+            qtyInvoiced: each,
+            priceUnit: style.cost,
+            taxRate: 0.15,
+          ));
+        }
+        final code = '${d.year % 100}${d.month.toString().padLeft(2, '0')}'
+            '${d.day.toString().padLeft(2, '0')}$warehouseId';
+        return [
+          PurchaseOrder(
+            id: -int.parse(code),
+            name: 'P$code',
+            partnerId: suppliers[rng.nextInt(suppliers.length)].id,
+            state: PoState.done,
+            invoiceStatus: InvoiceStatus.invoiced,
+            dateOrder: d,
+            plannedDate: DateTime(d.year, d.month, d.day + 7),
+            deliverToId: warehouseId,
+            lines: lines,
+            challanNo: 'CH-$code',
+            billRef: 'INV-$code',
+          ),
+        ];
+      });
+
+  /// Confirmed orders of one day for goods going to [warehouseId].
+  List<PurchaseOrder> confirmedOn(DateTime day, int warehouseId) {
+    final d = DateTime(day.year, day.month, day.day);
+    return [
+      for (final p in purchaseOrders)
+        if (DateTime(p.dateOrder.year, p.dateOrder.month, p.dateOrder.day) == d &&
+            p.deliverToId == warehouseId &&
+            (p.state == PoState.purchase || p.state == PoState.done))
+          p,
+      ..._olderOrders(d, warehouseId),
+    ];
   }
 
   void _buildPurchases() {
@@ -347,6 +381,7 @@ class MockDb {
         deliverToId: r.$1 == 'P00042' ? 1 : 4,
         lines: lines,
         challanNo: r.$9,
+        billRef: r.$6 == 'invoiced' ? 'INV-${r.$9!.substring(3)}' : null,
       ));
     }
   }

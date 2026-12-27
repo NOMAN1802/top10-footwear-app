@@ -11,6 +11,7 @@ import '../../state/session_vm.dart';
 import '../../state/tab_vms.dart';
 import '../../widgets/components.dart';
 import '../../widgets/search_scan_bar.dart';
+import '../../widgets/outlet_picker.dart';
 import '../../widgets/shell_menu.dart';
 import '../sell/scan.dart';
 
@@ -21,13 +22,15 @@ class StockScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    final s = context.read<SessionViewModel>();
-    final u = s.user!;
+    final s = context.watch<SessionViewModel>();
+    final u = s.user;
+    if (u == null || s.outlet == null) return const SizedBox.shrink(); // signing out
     return ChangeNotifierProvider(
+      key: ValueKey(s.outlet!.id), // reload when the outlet is changed
       create: (_) => StockViewModel(
         s.repos,
         warehouseId: s.outlet!.id,
-        canReceive: u.roles.contains(Role.outletManager) || u.roles.contains(Role.purchaseOfficer),
+        canReceive: u.can(AppFunction.receiveGoods),
       )..load(),
       child: const _StockView(),
     );
@@ -77,6 +80,17 @@ class _StockViewState extends State<_StockView> {
         title: t.stockTitle,
         meta: s.outlet!.name,
         action: Row(mainAxisSize: MainAxisSize.min, children: [
+          if (s.user!.wide && s.outlets.length > 1)
+            Padding(
+              padding: const EdgeInsets.only(right: 6),
+              child: OutletButton(
+                places: s.outlets,
+                picked: s.outlet,
+                title: t.changeOutlet,
+                allowAll: false,
+                onPick: (w) => s.pickOutlet(w!),
+              ),
+            ),
           if (vm.canReceive) _ReceiveButton(count: d?.toReceive ?? 0),
           const ShellMenu(),
         ]),

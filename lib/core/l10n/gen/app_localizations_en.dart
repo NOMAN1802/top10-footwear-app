@@ -62,7 +62,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoUsersHint =>
-      'cashier, manager, purchase or management · password 1234';
+      'cashier, manager, purchase, management or admin · password 1234 · attendance PIN 1234';
 
   @override
   String get back => 'Back';
@@ -105,7 +105,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get counterClosedHint =>
-      'Counter is not open yet. Opening cash comes in the next build.';
+      'Count the opening cash, then open the counter.';
 
   @override
   String openedAt(String time, String cash) {
@@ -1171,4 +1171,703 @@ class AppLocalizationsEn extends AppLocalizations {
   @override
   String get errOfflineNoCopy =>
       'No connection, and this screen hasn\'t been saved on this phone yet.';
+
+  @override
+  String get errBlocked => 'This user is blocked. Ask the admin.';
+
+  @override
+  String get checkInFirst => 'Check in first, then open the counter.';
+
+  @override
+  String get navStaff => 'Staff';
+
+  @override
+  String get navUsers => 'Users';
+
+  @override
+  String get attendance => 'Attendance';
+
+  @override
+  String get myAttendance => 'My attendance';
+
+  @override
+  String get employees => 'Employees';
+
+  @override
+  String get checkIn => 'Check in';
+
+  @override
+  String get checkOut => 'Check out';
+
+  @override
+  String get staffCheckIn => 'Staff check-in';
+
+  @override
+  String get notCheckedIn => 'Not checked in';
+
+  @override
+  String inAt(String time) {
+    return 'In $time';
+  }
+
+  @override
+  String outAt(String time) {
+    return 'Out $time';
+  }
+
+  @override
+  String shiftAt(String shift, String place) {
+    return 'Shift $shift · $place';
+  }
+
+  @override
+  String shiftOnly(String shift) {
+    return 'Shift $shift';
+  }
+
+  @override
+  String get noEmployeeLinked =>
+      'Your login isn\'t linked to an employee yet. Ask the admin.';
+
+  @override
+  String get attendanceOffline => 'Attendance needs a connection.';
+
+  @override
+  String get attendanceFailed => 'Couldn\'t save the attendance. Try again.';
+
+  @override
+  String checkedInAt(String name, String time) {
+    return '$name checked in at $time';
+  }
+
+  @override
+  String checkedOutAt(String name, String time) {
+    return '$name checked out at $time';
+  }
+
+  @override
+  String get tapYourName => 'Tap your name';
+
+  @override
+  String staffN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count staff',
+      one: '1 staff',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get staffUnit => 'staff';
+
+  @override
+  String get enterPin => 'Enter your 4-digit attendance PIN';
+
+  @override
+  String get wrongPinTry => 'Wrong PIN. Try again.';
+
+  @override
+  String get clearAll => 'Clear';
+
+  @override
+  String get deleteDigit => 'Delete last digit';
+
+  @override
+  String checkInAtTime(String time) {
+    return 'Check in at $time';
+  }
+
+  @override
+  String checkOutAtTime(String time) {
+    return 'Check out at $time';
+  }
+
+  @override
+  String get thisWeek => 'This week';
+
+  @override
+  String get thisMonth => 'This month';
+
+  @override
+  String get lastMonth => 'Last month';
+
+  @override
+  String get stPresent => 'Present';
+
+  @override
+  String get stOnTime => 'On time';
+
+  @override
+  String get stLate => 'Late';
+
+  @override
+  String stLateMin(int min) {
+    return 'Late $min min';
+  }
+
+  @override
+  String get stAbsent => 'Absent';
+
+  @override
+  String get stLeave => 'On leave';
+
+  @override
+  String get stOff => 'Day off';
+
+  @override
+  String get stPending => 'Not due yet';
+
+  @override
+  String get stOffOrPending => 'Off or not due yet';
+
+  @override
+  String get noCheckIn => 'No check-in';
+
+  @override
+  String get inOutHours => 'In · Out · Hours';
+
+  @override
+  String get inOut => 'In · Out';
+
+  @override
+  String get daysUnit => 'days';
+
+  @override
+  String get workDays => 'work days';
+
+  @override
+  String daysN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count days',
+      one: '1 day',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get hoursWorked => 'Hours worked';
+
+  @override
+  String hoursMin(int h, String m) {
+    return '${h}h ${m}m';
+  }
+
+  @override
+  String hoursShort(String h) {
+    return '$h h';
+  }
+
+  @override
+  String get recentDays => 'Recent days';
+
+  @override
+  String get tapDayHint => 'Tap a day for its times';
+
+  @override
+  String get prevMonth => 'Previous month';
+
+  @override
+  String get nextMonth => 'Next month';
+
+  @override
+  String get staffToday => 'Staff today';
+
+  @override
+  String presentOf(int here, int all) {
+    return '$here of $all present';
+  }
+
+  @override
+  String get staffByOutlet => 'Staff by outlet';
+
+  @override
+  String get presentToday => 'Present today';
+
+  @override
+  String get searchStaff => 'Name, phone or employee ID';
+
+  @override
+  String get noStaffFound => 'No employee matches';
+
+  @override
+  String get noOutletSet => 'No outlet set';
+
+  @override
+  String appRole(String role) {
+    return 'App: $role';
+  }
+
+  @override
+  String get appLogin => 'App login';
+
+  @override
+  String get noAppLogin => 'No app login';
+
+  @override
+  String get edit => 'Edit';
+
+  @override
+  String get change => 'Change';
+
+  @override
+  String get employeeId => 'Employee ID';
+
+  @override
+  String get jobPosition => 'Job position';
+
+  @override
+  String get outletLabel => 'Outlet';
+
+  @override
+  String get mobile => 'Mobile';
+
+  @override
+  String get joined => 'Joined';
+
+  @override
+  String get shift => 'Shift';
+
+  @override
+  String get weeklyOff => 'Weekly off';
+
+  @override
+  String get managerLabel => 'Manager';
+
+  @override
+  String get appAccess => 'App access';
+
+  @override
+  String loginRoleLine(String login, String role) {
+    return 'Login $login · $role';
+  }
+
+  @override
+  String get noAppLoginHint =>
+      'This person checks in on the outlet phone with a PIN.';
+
+  @override
+  String get editEmployee => 'Edit employee';
+
+  @override
+  String get nameLabel => 'Name';
+
+  @override
+  String get nameRequired => 'Enter a name.';
+
+  @override
+  String get newPin => 'New attendance PIN (4 digits)';
+
+  @override
+  String get newPinHint => 'Leave empty to keep the current PIN';
+
+  @override
+  String get pinFourDigits => 'The PIN must be 4 digits.';
+
+  @override
+  String get saved => 'Saved.';
+
+  @override
+  String get saveFailed =>
+      'Couldn\'t save. Check the connection and try again.';
+
+  @override
+  String get moveOutletNote =>
+      'Attendance counts at the new outlet from today.';
+
+  @override
+  String get usersTitle => 'Users & access';
+
+  @override
+  String appUsersN(int count) {
+    String _temp0 = intl.Intl.pluralLogic(
+      count,
+      locale: localeName,
+      other: '$count app users',
+      one: '1 app user',
+    );
+    return '$_temp0';
+  }
+
+  @override
+  String get addUser => 'Add user';
+
+  @override
+  String get roleCashier => 'Cashier';
+
+  @override
+  String get roleOutletManager => 'Outlet manager';
+
+  @override
+  String get rolePurchaseOfficer => 'Purchase officer';
+
+  @override
+  String get roleManagement => 'Management';
+
+  @override
+  String get roleAdmin => 'Admin';
+
+  @override
+  String get blocked => 'Blocked';
+
+  @override
+  String get blockUser => 'Block user';
+
+  @override
+  String get unblockUser => 'Unblock user';
+
+  @override
+  String blockAsk(String name) {
+    return 'Block $name? They can no longer sign in.';
+  }
+
+  @override
+  String get userBlocked => 'User blocked.';
+
+  @override
+  String get userUnblocked => 'User can sign in again.';
+
+  @override
+  String editAccess(String login) {
+    return 'Edit access · $login';
+  }
+
+  @override
+  String get roleLabel => 'Role (sets the switches below)';
+
+  @override
+  String get outletsAllowed => 'Outlets this user can work at';
+
+  @override
+  String get pickOneOutlet => 'Pick at least one outlet.';
+
+  @override
+  String get groupSales => 'Sales';
+
+  @override
+  String get groupStock => 'Stock and purchase';
+
+  @override
+  String get groupStaff => 'Reports and staff';
+
+  @override
+  String get fnSell => 'Sell and take payment';
+
+  @override
+  String get fnExchange => 'Exchange / return';
+
+  @override
+  String get fnRefund => 'Refund without exchange';
+
+  @override
+  String get fnRefundHint => 'Manager approval needed when off';
+
+  @override
+  String get fnCloseDay => 'Close day';
+
+  @override
+  String get fnViewStock => 'View stock';
+
+  @override
+  String get fnReceive => 'Receive goods (challan)';
+
+  @override
+  String get fnPurchase => 'RFQ, PO and vendor bill';
+
+  @override
+  String get fnReports => 'Reports';
+
+  @override
+  String get fnOthersAttendance => 'Attendance of others';
+
+  @override
+  String get fnOthersAttendanceHint => 'Own attendance is always on';
+
+  @override
+  String get fnEmployeeDetails => 'Employee details';
+
+  @override
+  String get fnUserAccess => 'Users and access';
+
+  @override
+  String get nextSignInNote =>
+      'Changes apply the next time this user signs in.';
+
+  @override
+  String get ownAccessNote =>
+      'You can\'t remove your own admin access or block yourself.';
+
+  @override
+  String get adminOnlyNote => 'Only an admin can change this user.';
+
+  @override
+  String get loginTaken => 'This username is already used.';
+
+  @override
+  String get addonMissing =>
+      'Odoo is missing the app\'s access add-on. Ask IT to install it.';
+
+  @override
+  String get firstPassword => 'First password (at least 8 characters)';
+
+  @override
+  String get passwordShort => 'Use at least 8 characters.';
+
+  @override
+  String get loginRequired => 'Enter a username without spaces.';
+
+  @override
+  String get linkEmployee => 'Employee';
+
+  @override
+  String get linkEmployeeHint => 'Links the login to attendance';
+
+  @override
+  String get notLinked => 'Not linked';
+
+  @override
+  String get askManagerRefund =>
+      'Only a manager can refund without an exchange.';
+
+  @override
+  String get other => 'Other';
+
+  @override
+  String get paymentSplit => 'Payment split';
+
+  @override
+  String get pairsByCategory => 'Pairs sold by category';
+
+  @override
+  String get salesByOutlet => 'Sales by outlet';
+
+  @override
+  String get takaSales => '৳ sales';
+
+  @override
+  String get takaReceived => '৳ received';
+
+  @override
+  String get outletsWord => 'outlets';
+
+  @override
+  String get nothingYet => 'Nothing to show yet.';
+
+  @override
+  String get purchaseOrders => 'Purchase orders';
+
+  @override
+  String get changeOutlet => 'Change outlet';
+
+  @override
+  String get purchasesBySupplier => 'Purchases by supplier';
+
+  @override
+  String get takaPurchases => '৳ purchases';
+
+  @override
+  String get stockByOutlet => 'Stock by outlet';
+
+  @override
+  String get ordersWord => 'Orders';
+
+  @override
+  String get purchasesTrend => 'Purchases trend';
+
+  @override
+  String staffAtOutletJobs(String staff, String jobs) {
+    return '$staff · $jobs';
+  }
+
+  @override
+  String get generateReport => 'Generate report';
+
+  @override
+  String get generateReportHint =>
+      'Pick a type, dates and outlet, then share as PDF or CSV';
+
+  @override
+  String get reportType => 'Report type';
+
+  @override
+  String get rkSales => 'Sales report';
+
+  @override
+  String get rkPurchases => 'Purchase report';
+
+  @override
+  String get rkStock => 'Stock report';
+
+  @override
+  String get rkAttendance => 'Attendance report';
+
+  @override
+  String get rkSalesHint =>
+      'Sales, pairs, categories, payment methods, best sellers';
+
+  @override
+  String get rkPurchasesHint =>
+      'Confirmed orders by supplier, with challan and bill no.';
+
+  @override
+  String get rkStockHint => 'Pairs per style now, sizes low and out';
+
+  @override
+  String get rkAttendanceHint =>
+      'Present, late, absent, leave and hours per person';
+
+  @override
+  String get datesLabel => 'Dates';
+
+  @override
+  String get customDates => 'Pick dates';
+
+  @override
+  String stockAsOf(String when) {
+    return 'Stock as of $when';
+  }
+
+  @override
+  String generatedAt(String when) {
+    return 'Generated $when';
+  }
+
+  @override
+  String get printReport => 'Print';
+
+  @override
+  String get summaryLabel => 'Summary';
+
+  @override
+  String get byDay => 'By day';
+
+  @override
+  String get byMonth => 'By month';
+
+  @override
+  String get dateCol => 'Date';
+
+  @override
+  String get outletCol => 'Outlet';
+
+  @override
+  String get amountCol => 'Amount (৳)';
+
+  @override
+  String get supplierCol => 'Supplier';
+
+  @override
+  String get orderCol => 'Order';
+
+  @override
+  String get challanCol => 'Challan';
+
+  @override
+  String get billCol => 'Bill';
+
+  @override
+  String get statusCol => 'Status';
+
+  @override
+  String get avgOrder => 'Avg. order';
+
+  @override
+  String get nameCol => 'Name';
+
+  @override
+  String get inCol => 'In';
+
+  @override
+  String get outCol => 'Out';
+
+  @override
+  String get hoursCol => 'Hours';
+
+  @override
+  String get sizesLowCol => 'Sizes low';
+
+  @override
+  String get sizesOutCol => 'Sizes out';
+
+  @override
+  String get costValue => 'Value at cost (৳)';
+
+  @override
+  String get stylesLabel => 'Styles';
+
+  @override
+  String get stockByStyle => 'Stock by style';
+
+  @override
+  String get notPrintedReport => 'Couldn\'t open the printer.';
+
+  @override
+  String get purchasesByOutlet => 'Purchases by delivery place';
+
+  @override
+  String get nothingInPeriod => 'Nothing in this period.';
+
+  @override
+  String get typePairs => 'Type pairs';
+
+  @override
+  String get typePairsHint => 'Pairs for each size. Leave empty for none.';
+
+  @override
+  String get sameForAll => 'Same for all sizes';
+
+  @override
+  String get keepRfq => 'Keep RFQ';
+
+  @override
+  String cancelRfqAsk(String name) {
+    return 'Cancel $name? This can\'t be undone in the app.';
+  }
+
+  @override
+  String get rfqCancelled => 'RFQ cancelled.';
+
+  @override
+  String get unsavedTitle => 'Leave without saving?';
+
+  @override
+  String get unsavedBody => 'Your changes to this RFQ will be lost.';
+
+  @override
+  String get leaveAction => 'Leave';
+
+  @override
+  String get stayAction => 'Stay';
+
+  @override
+  String get billDate => 'Bill date';
+
+  @override
+  String get billNoRequired => 'Enter the supplier\'s bill no.';
+
+  @override
+  String billCreated(String ref) {
+    return 'Bill $ref created.';
+  }
+
+  @override
+  String get sharePo => 'Share PO';
+
+  @override
+  String get pickColour => 'Pick a colour';
+
+  @override
+  String get searchStyles => 'Style name or code';
+
+  @override
+  String get pickStyleFirst => 'Pick a style and colour';
+
+  @override
+  String get viewOnly => 'View only';
+
+  @override
+  String get receivedLegend => 'Under each size: pairs received';
 }

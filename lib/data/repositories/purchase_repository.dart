@@ -17,6 +17,11 @@ abstract interface class PurchaseRepository {
   Future<List<PurchaseOrder>> orders({Set<PoBadge>? badges});
   Future<PurchaseOrder?> order(int id);
 
+  /// Confirmed orders by order date, [from]–[to] inclusive, newest first
+  /// (Reports). [warehouseIds] = where the goods go; null = everywhere.
+  Future<List<PurchaseOrder>> confirmedBetween(DateTime from, DateTime to,
+      {List<int>? warehouseIds});
+
   /// Creates the RFQ (`id == 0`) or rewrites header and lines of a draft /
   /// sent one. Returns it as stored, with its `P000xx` name.
   Future<PurchaseOrder> saveRfq(PurchaseOrder rfq);

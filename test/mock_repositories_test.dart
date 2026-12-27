@@ -46,9 +46,12 @@ void main() {
 
   test('bottom-nav tabs per role follow Schema.md §4', () {
     List<AppTab> tabs(String login) => db.users.firstWhere((u) => u.login == login).tabs;
-    expect(tabs('manager'), AppTab.values);
+    expect(tabs('cashier'), [AppTab.home, AppTab.sales, AppTab.stock]);
+    expect(tabs('manager'),
+        [AppTab.home, AppTab.sales, AppTab.stock, AppTab.purchase, AppTab.reports]);
     expect(tabs('purchase'), [AppTab.stock, AppTab.purchase, AppTab.reports]);
-    expect(tabs('management'), [AppTab.stock, AppTab.reports]);
+    expect(tabs('management'), [AppTab.stock, AppTab.reports, AppTab.staff]);
+    expect(tabs('admin'), [AppTab.staff, AppTab.users, AppTab.reports]);
   });
 
   test('stock is never negative', () async {

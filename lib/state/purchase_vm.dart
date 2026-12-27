@@ -152,6 +152,14 @@ class PoEditorViewModel extends LoadViewModel<PoEditorData> {
     _changed();
   }
 
+  /// The whole size run at once (typed in).
+  void setRun(SizeRun r, Map<String, int> pairs) {
+    r.pairs
+      ..clear()
+      ..addAll({for (final e in pairs.entries) if (e.value > 0) e.key: e.value});
+    _changed();
+  }
+
   void setPrice(SizeRun r, double price) {
     r.price = price;
     _changed();
@@ -229,6 +237,7 @@ class PoEditorViewModel extends LoadViewModel<PoEditorData> {
       return true;
     } on PurchaseException catch (e) {
       errorCode = e.code;
+      if (e.code == 'not_editable') await _reloadChanged();
       return false;
     } catch (_) {
       errorCode = 'network';
@@ -236,6 +245,17 @@ class PoEditorViewModel extends LoadViewModel<PoEditorData> {
     } finally {
       busy = false;
       notifyListeners();
+    }
+  }
+
+  /// Someone confirmed or cancelled the order elsewhere: show it as it is.
+  Future<void> _reloadChanged() async {
+    if (po == null) return;
+    try {
+      po = await repos.purchase.order(po!.id) ?? po;
+      _fromPo(data!);
+    } catch (_) {
+      // Still shows the message; reopening gets the order.
     }
   }
 
@@ -254,8 +274,8 @@ class PoEditorViewModel extends LoadViewModel<PoEditorData> {
 
   Future<bool> cancelPo() => _run(() => repos.purchase.cancel(po!.id));
 
-  Future<bool> bill({String? supplierBillNo}) =>
-      _run(() => repos.purchase.createBill(po!.id, supplierBillNo: supplierBillNo));
+  Future<bool> bill({required String supplierBillNo, DateTime? billDate}) => _run(() =>
+      repos.purchase.createBill(po!.id, supplierBillNo: supplierBillNo, billDate: billDate));
 
   Future<void> reload() async {
     if (po == null) return;

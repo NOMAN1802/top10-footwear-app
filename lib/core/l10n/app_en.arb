@@ -16,7 +16,7 @@
   "signIn": "Sign in",
   "signingIn": "Signing in…",
   "demoUsers": "Demo users (mock data)",
-  "demoUsersHint": "cashier, manager, purchase or management · password 1234",
+  "demoUsersHint": "cashier, manager, purchase, management or admin · password 1234 · attendance PIN 1234",
   "back": "Back",
   "menu": "Menu",
   "signOut": "Sign out",
@@ -30,7 +30,7 @@
   "counter": "Counter",
   "counterOpen": "Open",
   "counterClosed": "Closed",
-  "counterClosedHint": "Counter is not open yet. Opening cash comes in the next build.",
+  "counterClosedHint": "Count the opening cash, then open the counter.",
   "openedAt": "Opened {time} · opening cash {cash}",
   "@openedAt": {
     "placeholders": {
@@ -754,5 +754,401 @@
   "settingsLocked": "Server settings are locked in this build.",
   "cancel": "Cancel",
   "openAction": "Open",
-  "errOfflineNoCopy": "No connection, and this screen hasn't been saved on this phone yet."
+  "errOfflineNoCopy": "No connection, and this screen hasn't been saved on this phone yet.",
+  "errBlocked": "This user is blocked. Ask the admin.",
+  "checkInFirst": "Check in first, then open the counter.",
+  "navStaff": "Staff",
+  "navUsers": "Users",
+  "attendance": "Attendance",
+  "myAttendance": "My attendance",
+  "employees": "Employees",
+  "checkIn": "Check in",
+  "checkOut": "Check out",
+  "staffCheckIn": "Staff check-in",
+  "notCheckedIn": "Not checked in",
+  "inAt": "In {time}",
+  "@inAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "outAt": "Out {time}",
+  "@outAt": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftAt": "Shift {shift} · {place}",
+  "@shiftAt": {
+    "placeholders": {
+      "shift": {
+        "type": "String"
+      },
+      "place": {
+        "type": "String"
+      }
+    }
+  },
+  "shiftOnly": "Shift {shift}",
+  "@shiftOnly": {
+    "placeholders": {
+      "shift": {
+        "type": "String"
+      }
+    }
+  },
+  "noEmployeeLinked": "Your login isn't linked to an employee yet. Ask the admin.",
+  "attendanceOffline": "Attendance needs a connection.",
+  "attendanceFailed": "Couldn't save the attendance. Try again.",
+  "checkedInAt": "{name} checked in at {time}",
+  "@checkedInAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkedOutAt": "{name} checked out at {time}",
+  "@checkedOutAt": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      },
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "tapYourName": "Tap your name",
+  "staffN": "{count, plural, =1{1 staff} other{{count} staff}}",
+  "@staffN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "staffUnit": "staff",
+  "enterPin": "Enter your 4-digit attendance PIN",
+  "wrongPinTry": "Wrong PIN. Try again.",
+  "clearAll": "Clear",
+  "deleteDigit": "Delete last digit",
+  "checkInAtTime": "Check in at {time}",
+  "@checkInAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "checkOutAtTime": "Check out at {time}",
+  "@checkOutAtTime": {
+    "placeholders": {
+      "time": {
+        "type": "String"
+      }
+    }
+  },
+  "thisWeek": "This week",
+  "thisMonth": "This month",
+  "lastMonth": "Last month",
+  "stPresent": "Present",
+  "stOnTime": "On time",
+  "stLate": "Late",
+  "stLateMin": "Late {min} min",
+  "@stLateMin": {
+    "placeholders": {
+      "min": {
+        "type": "int"
+      }
+    }
+  },
+  "stAbsent": "Absent",
+  "stLeave": "On leave",
+  "stOff": "Day off",
+  "stPending": "Not due yet",
+  "stOffOrPending": "Off or not due yet",
+  "noCheckIn": "No check-in",
+  "inOutHours": "In · Out · Hours",
+  "inOut": "In · Out",
+  "daysUnit": "days",
+  "workDays": "work days",
+  "daysN": "{count, plural, =1{1 day} other{{count} days}}",
+  "@daysN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "hoursWorked": "Hours worked",
+  "hoursMin": "{h}h {m}m",
+  "@hoursMin": {
+    "placeholders": {
+      "h": {
+        "type": "int"
+      },
+      "m": {
+        "type": "String"
+      }
+    }
+  },
+  "hoursShort": "{h} h",
+  "@hoursShort": {
+    "placeholders": {
+      "h": {
+        "type": "String"
+      }
+    }
+  },
+  "recentDays": "Recent days",
+  "tapDayHint": "Tap a day for its times",
+  "prevMonth": "Previous month",
+  "nextMonth": "Next month",
+  "staffToday": "Staff today",
+  "presentOf": "{here} of {all} present",
+  "@presentOf": {
+    "placeholders": {
+      "here": {
+        "type": "int"
+      },
+      "all": {
+        "type": "int"
+      }
+    }
+  },
+  "staffByOutlet": "Staff by outlet",
+  "presentToday": "Present today",
+  "searchStaff": "Name, phone or employee ID",
+  "noStaffFound": "No employee matches",
+  "noOutletSet": "No outlet set",
+  "appRole": "App: {role}",
+  "@appRole": {
+    "placeholders": {
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "appLogin": "App login",
+  "noAppLogin": "No app login",
+  "edit": "Edit",
+  "change": "Change",
+  "employeeId": "Employee ID",
+  "jobPosition": "Job position",
+  "outletLabel": "Outlet",
+  "mobile": "Mobile",
+  "joined": "Joined",
+  "shift": "Shift",
+  "weeklyOff": "Weekly off",
+  "managerLabel": "Manager",
+  "appAccess": "App access",
+  "loginRoleLine": "Login {login} · {role}",
+  "@loginRoleLine": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      },
+      "role": {
+        "type": "String"
+      }
+    }
+  },
+  "noAppLoginHint": "This person checks in on the outlet phone with a PIN.",
+  "editEmployee": "Edit employee",
+  "nameLabel": "Name",
+  "nameRequired": "Enter a name.",
+  "newPin": "New attendance PIN (4 digits)",
+  "newPinHint": "Leave empty to keep the current PIN",
+  "pinFourDigits": "The PIN must be 4 digits.",
+  "saved": "Saved.",
+  "saveFailed": "Couldn't save. Check the connection and try again.",
+  "moveOutletNote": "Attendance counts at the new outlet from today.",
+  "usersTitle": "Users & access",
+  "appUsersN": "{count, plural, =1{1 app user} other{{count} app users}}",
+  "@appUsersN": {
+    "placeholders": {
+      "count": {
+        "type": "int"
+      }
+    }
+  },
+  "addUser": "Add user",
+  "roleCashier": "Cashier",
+  "roleOutletManager": "Outlet manager",
+  "rolePurchaseOfficer": "Purchase officer",
+  "roleManagement": "Management",
+  "roleAdmin": "Admin",
+  "blocked": "Blocked",
+  "blockUser": "Block user",
+  "unblockUser": "Unblock user",
+  "blockAsk": "Block {name}? They can no longer sign in.",
+  "@blockAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "userBlocked": "User blocked.",
+  "userUnblocked": "User can sign in again.",
+  "editAccess": "Edit access · {login}",
+  "@editAccess": {
+    "placeholders": {
+      "login": {
+        "type": "String"
+      }
+    }
+  },
+  "roleLabel": "Role (sets the switches below)",
+  "outletsAllowed": "Outlets this user can work at",
+  "pickOneOutlet": "Pick at least one outlet.",
+  "groupSales": "Sales",
+  "groupStock": "Stock and purchase",
+  "groupStaff": "Reports and staff",
+  "fnSell": "Sell and take payment",
+  "fnExchange": "Exchange / return",
+  "fnRefund": "Refund without exchange",
+  "fnRefundHint": "Manager approval needed when off",
+  "fnCloseDay": "Close day",
+  "fnViewStock": "View stock",
+  "fnReceive": "Receive goods (challan)",
+  "fnPurchase": "RFQ, PO and vendor bill",
+  "fnReports": "Reports",
+  "fnOthersAttendance": "Attendance of others",
+  "fnOthersAttendanceHint": "Own attendance is always on",
+  "fnEmployeeDetails": "Employee details",
+  "fnUserAccess": "Users and access",
+  "nextSignInNote": "Changes apply the next time this user signs in.",
+  "ownAccessNote": "You can't remove your own admin access or block yourself.",
+  "adminOnlyNote": "Only an admin can change this user.",
+  "loginTaken": "This username is already used.",
+  "addonMissing": "Odoo is missing the app's access add-on. Ask IT to install it.",
+  "firstPassword": "First password (at least 8 characters)",
+  "passwordShort": "Use at least 8 characters.",
+  "loginRequired": "Enter a username without spaces.",
+  "linkEmployee": "Employee",
+  "linkEmployeeHint": "Links the login to attendance",
+  "notLinked": "Not linked",
+  "askManagerRefund": "Only a manager can refund without an exchange.",
+  "other": "Other",
+  "paymentSplit": "Payment split",
+  "pairsByCategory": "Pairs sold by category",
+  "salesByOutlet": "Sales by outlet",
+  "takaSales": "৳ sales",
+  "takaReceived": "৳ received",
+  "outletsWord": "outlets",
+  "nothingYet": "Nothing to show yet.",
+  "purchaseOrders": "Purchase orders",
+  "changeOutlet": "Change outlet",
+  "purchasesBySupplier": "Purchases by supplier",
+  "takaPurchases": "৳ purchases",
+  "stockByOutlet": "Stock by outlet",
+  "ordersWord": "Orders",
+  "purchasesTrend": "Purchases trend",
+  "staffAtOutletJobs": "{staff} · {jobs}",
+  "@staffAtOutletJobs": {
+    "placeholders": {
+      "staff": {
+        "type": "String"
+      },
+      "jobs": {
+        "type": "String"
+      }
+    }
+  },
+  "generateReport": "Generate report",
+  "generateReportHint": "Pick a type, dates and outlet, then share as PDF or CSV",
+  "reportType": "Report type",
+  "rkSales": "Sales report",
+  "rkPurchases": "Purchase report",
+  "rkStock": "Stock report",
+  "rkAttendance": "Attendance report",
+  "rkSalesHint": "Sales, pairs, categories, payment methods, best sellers",
+  "rkPurchasesHint": "Confirmed orders by supplier, with challan and bill no.",
+  "rkStockHint": "Pairs per style now, sizes low and out",
+  "rkAttendanceHint": "Present, late, absent, leave and hours per person",
+  "datesLabel": "Dates",
+  "customDates": "Pick dates",
+  "stockAsOf": "Stock as of {when}",
+  "@stockAsOf": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "generatedAt": "Generated {when}",
+  "@generatedAt": {
+    "placeholders": {
+      "when": {
+        "type": "String"
+      }
+    }
+  },
+  "printReport": "Print",
+  "summaryLabel": "Summary",
+  "byDay": "By day",
+  "byMonth": "By month",
+  "dateCol": "Date",
+  "outletCol": "Outlet",
+  "amountCol": "Amount (৳)",
+  "supplierCol": "Supplier",
+  "orderCol": "Order",
+  "challanCol": "Challan",
+  "billCol": "Bill",
+  "statusCol": "Status",
+  "avgOrder": "Avg. order",
+  "nameCol": "Name",
+  "inCol": "In",
+  "outCol": "Out",
+  "hoursCol": "Hours",
+  "sizesLowCol": "Sizes low",
+  "sizesOutCol": "Sizes out",
+  "costValue": "Value at cost (৳)",
+  "stylesLabel": "Styles",
+  "stockByStyle": "Stock by style",
+  "notPrintedReport": "Couldn't open the printer.",
+  "purchasesByOutlet": "Purchases by delivery place",
+  "nothingInPeriod": "Nothing in this period.",
+  "typePairs": "Type pairs",
+  "typePairsHint": "Pairs for each size. Leave empty for none.",
+  "sameForAll": "Same for all sizes",
+  "keepRfq": "Keep RFQ",
+  "cancelRfqAsk": "Cancel {name}? This can't be undone in the app.",
+  "@cancelRfqAsk": {
+    "placeholders": {
+      "name": {
+        "type": "String"
+      }
+    }
+  },
+  "rfqCancelled": "RFQ cancelled.",
+  "unsavedTitle": "Leave without saving?",
+  "unsavedBody": "Your changes to this RFQ will be lost.",
+  "leaveAction": "Leave",
+  "stayAction": "Stay",
+  "billDate": "Bill date",
+  "billNoRequired": "Enter the supplier's bill no.",
+  "billCreated": "Bill {ref} created.",
+  "@billCreated": {
+    "placeholders": {
+      "ref": {
+        "type": "String"
+      }
+    }
+  },
+  "sharePo": "Share PO",
+  "pickColour": "Pick a colour",
+  "searchStyles": "Style name or code",
+  "pickStyleFirst": "Pick a style and colour",
+  "viewOnly": "View only",
+  "receivedLegend": "Under each size: pairs received"
 }

@@ -194,7 +194,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoUsersHint.
   ///
   /// In en, this message translates to:
-  /// **'cashier, manager, purchase or management · password 1234'**
+  /// **'cashier, manager, purchase, management or admin · password 1234 · attendance PIN 1234'**
   String get demoUsersHint;
 
   /// No description provided for @back.
@@ -278,7 +278,7 @@ abstract class AppLocalizations {
   /// No description provided for @counterClosedHint.
   ///
   /// In en, this message translates to:
-  /// **'Counter is not open yet. Opening cash comes in the next build.'**
+  /// **'Count the opening cash, then open the counter.'**
   String get counterClosedHint;
 
   /// No description provided for @openedAt.
@@ -2008,6 +2008,1248 @@ abstract class AppLocalizations {
   /// In en, this message translates to:
   /// **'No connection, and this screen hasn\'t been saved on this phone yet.'**
   String get errOfflineNoCopy;
+
+  /// No description provided for @errBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'This user is blocked. Ask the admin.'**
+  String get errBlocked;
+
+  /// No description provided for @checkInFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in first, then open the counter.'**
+  String get checkInFirst;
+
+  /// No description provided for @navStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff'**
+  String get navStaff;
+
+  /// No description provided for @navUsers.
+  ///
+  /// In en, this message translates to:
+  /// **'Users'**
+  String get navUsers;
+
+  /// No description provided for @attendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance'**
+  String get attendance;
+
+  /// No description provided for @myAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'My attendance'**
+  String get myAttendance;
+
+  /// No description provided for @employees.
+  ///
+  /// In en, this message translates to:
+  /// **'Employees'**
+  String get employees;
+
+  /// No description provided for @checkIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in'**
+  String get checkIn;
+
+  /// No description provided for @checkOut.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out'**
+  String get checkOut;
+
+  /// No description provided for @staffCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff check-in'**
+  String get staffCheckIn;
+
+  /// No description provided for @notCheckedIn.
+  ///
+  /// In en, this message translates to:
+  /// **'Not checked in'**
+  String get notCheckedIn;
+
+  /// No description provided for @inAt.
+  ///
+  /// In en, this message translates to:
+  /// **'In {time}'**
+  String inAt(String time);
+
+  /// No description provided for @outAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Out {time}'**
+  String outAt(String time);
+
+  /// No description provided for @shiftAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift {shift} · {place}'**
+  String shiftAt(String shift, String place);
+
+  /// No description provided for @shiftOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift {shift}'**
+  String shiftOnly(String shift);
+
+  /// No description provided for @noEmployeeLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Your login isn\'t linked to an employee yet. Ask the admin.'**
+  String get noEmployeeLinked;
+
+  /// No description provided for @attendanceOffline.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance needs a connection.'**
+  String get attendanceOffline;
+
+  /// No description provided for @attendanceFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save the attendance. Try again.'**
+  String get attendanceFailed;
+
+  /// No description provided for @checkedInAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked in at {time}'**
+  String checkedInAt(String name, String time);
+
+  /// No description provided for @checkedOutAt.
+  ///
+  /// In en, this message translates to:
+  /// **'{name} checked out at {time}'**
+  String checkedOutAt(String name, String time);
+
+  /// No description provided for @tapYourName.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap your name'**
+  String get tapYourName;
+
+  /// No description provided for @staffN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 staff} other{{count} staff}}'**
+  String staffN(int count);
+
+  /// No description provided for @staffUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'staff'**
+  String get staffUnit;
+
+  /// No description provided for @enterPin.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter your 4-digit attendance PIN'**
+  String get enterPin;
+
+  /// No description provided for @wrongPinTry.
+  ///
+  /// In en, this message translates to:
+  /// **'Wrong PIN. Try again.'**
+  String get wrongPinTry;
+
+  /// No description provided for @clearAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Clear'**
+  String get clearAll;
+
+  /// No description provided for @deleteDigit.
+  ///
+  /// In en, this message translates to:
+  /// **'Delete last digit'**
+  String get deleteDigit;
+
+  /// No description provided for @checkInAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Check in at {time}'**
+  String checkInAtTime(String time);
+
+  /// No description provided for @checkOutAtTime.
+  ///
+  /// In en, this message translates to:
+  /// **'Check out at {time}'**
+  String checkOutAtTime(String time);
+
+  /// No description provided for @thisWeek.
+  ///
+  /// In en, this message translates to:
+  /// **'This week'**
+  String get thisWeek;
+
+  /// No description provided for @thisMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'This month'**
+  String get thisMonth;
+
+  /// No description provided for @lastMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Last month'**
+  String get lastMonth;
+
+  /// No description provided for @stPresent.
+  ///
+  /// In en, this message translates to:
+  /// **'Present'**
+  String get stPresent;
+
+  /// No description provided for @stOnTime.
+  ///
+  /// In en, this message translates to:
+  /// **'On time'**
+  String get stOnTime;
+
+  /// No description provided for @stLate.
+  ///
+  /// In en, this message translates to:
+  /// **'Late'**
+  String get stLate;
+
+  /// No description provided for @stLateMin.
+  ///
+  /// In en, this message translates to:
+  /// **'Late {min} min'**
+  String stLateMin(int min);
+
+  /// No description provided for @stAbsent.
+  ///
+  /// In en, this message translates to:
+  /// **'Absent'**
+  String get stAbsent;
+
+  /// No description provided for @stLeave.
+  ///
+  /// In en, this message translates to:
+  /// **'On leave'**
+  String get stLeave;
+
+  /// No description provided for @stOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Day off'**
+  String get stOff;
+
+  /// No description provided for @stPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Not due yet'**
+  String get stPending;
+
+  /// No description provided for @stOffOrPending.
+  ///
+  /// In en, this message translates to:
+  /// **'Off or not due yet'**
+  String get stOffOrPending;
+
+  /// No description provided for @noCheckIn.
+  ///
+  /// In en, this message translates to:
+  /// **'No check-in'**
+  String get noCheckIn;
+
+  /// No description provided for @inOutHours.
+  ///
+  /// In en, this message translates to:
+  /// **'In · Out · Hours'**
+  String get inOutHours;
+
+  /// No description provided for @inOut.
+  ///
+  /// In en, this message translates to:
+  /// **'In · Out'**
+  String get inOut;
+
+  /// No description provided for @daysUnit.
+  ///
+  /// In en, this message translates to:
+  /// **'days'**
+  String get daysUnit;
+
+  /// No description provided for @workDays.
+  ///
+  /// In en, this message translates to:
+  /// **'work days'**
+  String get workDays;
+
+  /// No description provided for @daysN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 day} other{{count} days}}'**
+  String daysN(int count);
+
+  /// No description provided for @hoursWorked.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours worked'**
+  String get hoursWorked;
+
+  /// No description provided for @hoursMin.
+  ///
+  /// In en, this message translates to:
+  /// **'{h}h {m}m'**
+  String hoursMin(int h, String m);
+
+  /// No description provided for @hoursShort.
+  ///
+  /// In en, this message translates to:
+  /// **'{h} h'**
+  String hoursShort(String h);
+
+  /// No description provided for @recentDays.
+  ///
+  /// In en, this message translates to:
+  /// **'Recent days'**
+  String get recentDays;
+
+  /// No description provided for @tapDayHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Tap a day for its times'**
+  String get tapDayHint;
+
+  /// No description provided for @prevMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Previous month'**
+  String get prevMonth;
+
+  /// No description provided for @nextMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'Next month'**
+  String get nextMonth;
+
+  /// No description provided for @staffToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff today'**
+  String get staffToday;
+
+  /// No description provided for @presentOf.
+  ///
+  /// In en, this message translates to:
+  /// **'{here} of {all} present'**
+  String presentOf(int here, int all);
+
+  /// No description provided for @staffByOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Staff by outlet'**
+  String get staffByOutlet;
+
+  /// No description provided for @presentToday.
+  ///
+  /// In en, this message translates to:
+  /// **'Present today'**
+  String get presentToday;
+
+  /// No description provided for @searchStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Name, phone or employee ID'**
+  String get searchStaff;
+
+  /// No description provided for @noStaffFound.
+  ///
+  /// In en, this message translates to:
+  /// **'No employee matches'**
+  String get noStaffFound;
+
+  /// No description provided for @noOutletSet.
+  ///
+  /// In en, this message translates to:
+  /// **'No outlet set'**
+  String get noOutletSet;
+
+  /// No description provided for @appRole.
+  ///
+  /// In en, this message translates to:
+  /// **'App: {role}'**
+  String appRole(String role);
+
+  /// No description provided for @appLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'App login'**
+  String get appLogin;
+
+  /// No description provided for @noAppLogin.
+  ///
+  /// In en, this message translates to:
+  /// **'No app login'**
+  String get noAppLogin;
+
+  /// No description provided for @edit.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit'**
+  String get edit;
+
+  /// No description provided for @change.
+  ///
+  /// In en, this message translates to:
+  /// **'Change'**
+  String get change;
+
+  /// No description provided for @employeeId.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee ID'**
+  String get employeeId;
+
+  /// No description provided for @jobPosition.
+  ///
+  /// In en, this message translates to:
+  /// **'Job position'**
+  String get jobPosition;
+
+  /// No description provided for @outletLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlet'**
+  String get outletLabel;
+
+  /// No description provided for @mobile.
+  ///
+  /// In en, this message translates to:
+  /// **'Mobile'**
+  String get mobile;
+
+  /// No description provided for @joined.
+  ///
+  /// In en, this message translates to:
+  /// **'Joined'**
+  String get joined;
+
+  /// No description provided for @shift.
+  ///
+  /// In en, this message translates to:
+  /// **'Shift'**
+  String get shift;
+
+  /// No description provided for @weeklyOff.
+  ///
+  /// In en, this message translates to:
+  /// **'Weekly off'**
+  String get weeklyOff;
+
+  /// No description provided for @managerLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager'**
+  String get managerLabel;
+
+  /// No description provided for @appAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'App access'**
+  String get appAccess;
+
+  /// No description provided for @loginRoleLine.
+  ///
+  /// In en, this message translates to:
+  /// **'Login {login} · {role}'**
+  String loginRoleLine(String login, String role);
+
+  /// No description provided for @noAppLoginHint.
+  ///
+  /// In en, this message translates to:
+  /// **'This person checks in on the outlet phone with a PIN.'**
+  String get noAppLoginHint;
+
+  /// No description provided for @editEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit employee'**
+  String get editEmployee;
+
+  /// No description provided for @nameLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameLabel;
+
+  /// No description provided for @nameRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a name.'**
+  String get nameRequired;
+
+  /// No description provided for @newPin.
+  ///
+  /// In en, this message translates to:
+  /// **'New attendance PIN (4 digits)'**
+  String get newPin;
+
+  /// No description provided for @newPinHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave empty to keep the current PIN'**
+  String get newPinHint;
+
+  /// No description provided for @pinFourDigits.
+  ///
+  /// In en, this message translates to:
+  /// **'The PIN must be 4 digits.'**
+  String get pinFourDigits;
+
+  /// No description provided for @saved.
+  ///
+  /// In en, this message translates to:
+  /// **'Saved.'**
+  String get saved;
+
+  /// No description provided for @saveFailed.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t save. Check the connection and try again.'**
+  String get saveFailed;
+
+  /// No description provided for @moveOutletNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance counts at the new outlet from today.'**
+  String get moveOutletNote;
+
+  /// No description provided for @usersTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Users & access'**
+  String get usersTitle;
+
+  /// No description provided for @appUsersN.
+  ///
+  /// In en, this message translates to:
+  /// **'{count, plural, =1{1 app user} other{{count} app users}}'**
+  String appUsersN(int count);
+
+  /// No description provided for @addUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Add user'**
+  String get addUser;
+
+  /// No description provided for @roleCashier.
+  ///
+  /// In en, this message translates to:
+  /// **'Cashier'**
+  String get roleCashier;
+
+  /// No description provided for @roleOutletManager.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlet manager'**
+  String get roleOutletManager;
+
+  /// No description provided for @rolePurchaseOfficer.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase officer'**
+  String get rolePurchaseOfficer;
+
+  /// No description provided for @roleManagement.
+  ///
+  /// In en, this message translates to:
+  /// **'Management'**
+  String get roleManagement;
+
+  /// No description provided for @roleAdmin.
+  ///
+  /// In en, this message translates to:
+  /// **'Admin'**
+  String get roleAdmin;
+
+  /// No description provided for @blocked.
+  ///
+  /// In en, this message translates to:
+  /// **'Blocked'**
+  String get blocked;
+
+  /// No description provided for @blockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Block user'**
+  String get blockUser;
+
+  /// No description provided for @unblockUser.
+  ///
+  /// In en, this message translates to:
+  /// **'Unblock user'**
+  String get unblockUser;
+
+  /// No description provided for @blockAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Block {name}? They can no longer sign in.'**
+  String blockAsk(String name);
+
+  /// No description provided for @userBlocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User blocked.'**
+  String get userBlocked;
+
+  /// No description provided for @userUnblocked.
+  ///
+  /// In en, this message translates to:
+  /// **'User can sign in again.'**
+  String get userUnblocked;
+
+  /// No description provided for @editAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Edit access · {login}'**
+  String editAccess(String login);
+
+  /// No description provided for @roleLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Role (sets the switches below)'**
+  String get roleLabel;
+
+  /// No description provided for @outletsAllowed.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlets this user can work at'**
+  String get outletsAllowed;
+
+  /// No description provided for @pickOneOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick at least one outlet.'**
+  String get pickOneOutlet;
+
+  /// No description provided for @groupSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales'**
+  String get groupSales;
+
+  /// No description provided for @groupStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock and purchase'**
+  String get groupStock;
+
+  /// No description provided for @groupStaff.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports and staff'**
+  String get groupStaff;
+
+  /// No description provided for @fnSell.
+  ///
+  /// In en, this message translates to:
+  /// **'Sell and take payment'**
+  String get fnSell;
+
+  /// No description provided for @fnExchange.
+  ///
+  /// In en, this message translates to:
+  /// **'Exchange / return'**
+  String get fnExchange;
+
+  /// No description provided for @fnRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Refund without exchange'**
+  String get fnRefund;
+
+  /// No description provided for @fnRefundHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Manager approval needed when off'**
+  String get fnRefundHint;
+
+  /// No description provided for @fnCloseDay.
+  ///
+  /// In en, this message translates to:
+  /// **'Close day'**
+  String get fnCloseDay;
+
+  /// No description provided for @fnViewStock.
+  ///
+  /// In en, this message translates to:
+  /// **'View stock'**
+  String get fnViewStock;
+
+  /// No description provided for @fnReceive.
+  ///
+  /// In en, this message translates to:
+  /// **'Receive goods (challan)'**
+  String get fnReceive;
+
+  /// No description provided for @fnPurchase.
+  ///
+  /// In en, this message translates to:
+  /// **'RFQ, PO and vendor bill'**
+  String get fnPurchase;
+
+  /// No description provided for @fnReports.
+  ///
+  /// In en, this message translates to:
+  /// **'Reports'**
+  String get fnReports;
+
+  /// No description provided for @fnOthersAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance of others'**
+  String get fnOthersAttendance;
+
+  /// No description provided for @fnOthersAttendanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Own attendance is always on'**
+  String get fnOthersAttendanceHint;
+
+  /// No description provided for @fnEmployeeDetails.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee details'**
+  String get fnEmployeeDetails;
+
+  /// No description provided for @fnUserAccess.
+  ///
+  /// In en, this message translates to:
+  /// **'Users and access'**
+  String get fnUserAccess;
+
+  /// No description provided for @nextSignInNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Changes apply the next time this user signs in.'**
+  String get nextSignInNote;
+
+  /// No description provided for @ownAccessNote.
+  ///
+  /// In en, this message translates to:
+  /// **'You can\'t remove your own admin access or block yourself.'**
+  String get ownAccessNote;
+
+  /// No description provided for @adminOnlyNote.
+  ///
+  /// In en, this message translates to:
+  /// **'Only an admin can change this user.'**
+  String get adminOnlyNote;
+
+  /// No description provided for @loginTaken.
+  ///
+  /// In en, this message translates to:
+  /// **'This username is already used.'**
+  String get loginTaken;
+
+  /// No description provided for @addonMissing.
+  ///
+  /// In en, this message translates to:
+  /// **'Odoo is missing the app\'s access add-on. Ask IT to install it.'**
+  String get addonMissing;
+
+  /// No description provided for @firstPassword.
+  ///
+  /// In en, this message translates to:
+  /// **'First password (at least 8 characters)'**
+  String get firstPassword;
+
+  /// No description provided for @passwordShort.
+  ///
+  /// In en, this message translates to:
+  /// **'Use at least 8 characters.'**
+  String get passwordShort;
+
+  /// No description provided for @loginRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter a username without spaces.'**
+  String get loginRequired;
+
+  /// No description provided for @linkEmployee.
+  ///
+  /// In en, this message translates to:
+  /// **'Employee'**
+  String get linkEmployee;
+
+  /// No description provided for @linkEmployeeHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Links the login to attendance'**
+  String get linkEmployeeHint;
+
+  /// No description provided for @notLinked.
+  ///
+  /// In en, this message translates to:
+  /// **'Not linked'**
+  String get notLinked;
+
+  /// No description provided for @askManagerRefund.
+  ///
+  /// In en, this message translates to:
+  /// **'Only a manager can refund without an exchange.'**
+  String get askManagerRefund;
+
+  /// No description provided for @other.
+  ///
+  /// In en, this message translates to:
+  /// **'Other'**
+  String get other;
+
+  /// No description provided for @paymentSplit.
+  ///
+  /// In en, this message translates to:
+  /// **'Payment split'**
+  String get paymentSplit;
+
+  /// No description provided for @pairsByCategory.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs sold by category'**
+  String get pairsByCategory;
+
+  /// No description provided for @salesByOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales by outlet'**
+  String get salesByOutlet;
+
+  /// No description provided for @takaSales.
+  ///
+  /// In en, this message translates to:
+  /// **'৳ sales'**
+  String get takaSales;
+
+  /// No description provided for @takaReceived.
+  ///
+  /// In en, this message translates to:
+  /// **'৳ received'**
+  String get takaReceived;
+
+  /// No description provided for @outletsWord.
+  ///
+  /// In en, this message translates to:
+  /// **'outlets'**
+  String get outletsWord;
+
+  /// No description provided for @nothingYet.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing to show yet.'**
+  String get nothingYet;
+
+  /// No description provided for @purchaseOrders.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase orders'**
+  String get purchaseOrders;
+
+  /// No description provided for @changeOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Change outlet'**
+  String get changeOutlet;
+
+  /// No description provided for @purchasesBySupplier.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases by supplier'**
+  String get purchasesBySupplier;
+
+  /// No description provided for @takaPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'৳ purchases'**
+  String get takaPurchases;
+
+  /// No description provided for @stockByOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by outlet'**
+  String get stockByOutlet;
+
+  /// No description provided for @ordersWord.
+  ///
+  /// In en, this message translates to:
+  /// **'Orders'**
+  String get ordersWord;
+
+  /// No description provided for @purchasesTrend.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases trend'**
+  String get purchasesTrend;
+
+  /// No description provided for @staffAtOutletJobs.
+  ///
+  /// In en, this message translates to:
+  /// **'{staff} · {jobs}'**
+  String staffAtOutletJobs(String staff, String jobs);
+
+  /// No description provided for @generateReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Generate report'**
+  String get generateReport;
+
+  /// No description provided for @generateReportHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a type, dates and outlet, then share as PDF or CSV'**
+  String get generateReportHint;
+
+  /// No description provided for @reportType.
+  ///
+  /// In en, this message translates to:
+  /// **'Report type'**
+  String get reportType;
+
+  /// No description provided for @rkSales.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales report'**
+  String get rkSales;
+
+  /// No description provided for @rkPurchases.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchase report'**
+  String get rkPurchases;
+
+  /// No description provided for @rkStock.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock report'**
+  String get rkStock;
+
+  /// No description provided for @rkAttendance.
+  ///
+  /// In en, this message translates to:
+  /// **'Attendance report'**
+  String get rkAttendance;
+
+  /// No description provided for @rkSalesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Sales, pairs, categories, payment methods, best sellers'**
+  String get rkSalesHint;
+
+  /// No description provided for @rkPurchasesHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Confirmed orders by supplier, with challan and bill no.'**
+  String get rkPurchasesHint;
+
+  /// No description provided for @rkStockHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs per style now, sizes low and out'**
+  String get rkStockHint;
+
+  /// No description provided for @rkAttendanceHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Present, late, absent, leave and hours per person'**
+  String get rkAttendanceHint;
+
+  /// No description provided for @datesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Dates'**
+  String get datesLabel;
+
+  /// No description provided for @customDates.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick dates'**
+  String get customDates;
+
+  /// No description provided for @stockAsOf.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock as of {when}'**
+  String stockAsOf(String when);
+
+  /// No description provided for @generatedAt.
+  ///
+  /// In en, this message translates to:
+  /// **'Generated {when}'**
+  String generatedAt(String when);
+
+  /// No description provided for @printReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Print'**
+  String get printReport;
+
+  /// No description provided for @summaryLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Summary'**
+  String get summaryLabel;
+
+  /// No description provided for @byDay.
+  ///
+  /// In en, this message translates to:
+  /// **'By day'**
+  String get byDay;
+
+  /// No description provided for @byMonth.
+  ///
+  /// In en, this message translates to:
+  /// **'By month'**
+  String get byMonth;
+
+  /// No description provided for @dateCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Date'**
+  String get dateCol;
+
+  /// No description provided for @outletCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Outlet'**
+  String get outletCol;
+
+  /// No description provided for @amountCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Amount (৳)'**
+  String get amountCol;
+
+  /// No description provided for @supplierCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Supplier'**
+  String get supplierCol;
+
+  /// No description provided for @orderCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Order'**
+  String get orderCol;
+
+  /// No description provided for @challanCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Challan'**
+  String get challanCol;
+
+  /// No description provided for @billCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill'**
+  String get billCol;
+
+  /// No description provided for @statusCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Status'**
+  String get statusCol;
+
+  /// No description provided for @avgOrder.
+  ///
+  /// In en, this message translates to:
+  /// **'Avg. order'**
+  String get avgOrder;
+
+  /// No description provided for @nameCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Name'**
+  String get nameCol;
+
+  /// No description provided for @inCol.
+  ///
+  /// In en, this message translates to:
+  /// **'In'**
+  String get inCol;
+
+  /// No description provided for @outCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Out'**
+  String get outCol;
+
+  /// No description provided for @hoursCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Hours'**
+  String get hoursCol;
+
+  /// No description provided for @sizesLowCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes low'**
+  String get sizesLowCol;
+
+  /// No description provided for @sizesOutCol.
+  ///
+  /// In en, this message translates to:
+  /// **'Sizes out'**
+  String get sizesOutCol;
+
+  /// No description provided for @costValue.
+  ///
+  /// In en, this message translates to:
+  /// **'Value at cost (৳)'**
+  String get costValue;
+
+  /// No description provided for @stylesLabel.
+  ///
+  /// In en, this message translates to:
+  /// **'Styles'**
+  String get stylesLabel;
+
+  /// No description provided for @stockByStyle.
+  ///
+  /// In en, this message translates to:
+  /// **'Stock by style'**
+  String get stockByStyle;
+
+  /// No description provided for @notPrintedReport.
+  ///
+  /// In en, this message translates to:
+  /// **'Couldn\'t open the printer.'**
+  String get notPrintedReport;
+
+  /// No description provided for @purchasesByOutlet.
+  ///
+  /// In en, this message translates to:
+  /// **'Purchases by delivery place'**
+  String get purchasesByOutlet;
+
+  /// No description provided for @nothingInPeriod.
+  ///
+  /// In en, this message translates to:
+  /// **'Nothing in this period.'**
+  String get nothingInPeriod;
+
+  /// No description provided for @typePairs.
+  ///
+  /// In en, this message translates to:
+  /// **'Type pairs'**
+  String get typePairs;
+
+  /// No description provided for @typePairsHint.
+  ///
+  /// In en, this message translates to:
+  /// **'Pairs for each size. Leave empty for none.'**
+  String get typePairsHint;
+
+  /// No description provided for @sameForAll.
+  ///
+  /// In en, this message translates to:
+  /// **'Same for all sizes'**
+  String get sameForAll;
+
+  /// No description provided for @keepRfq.
+  ///
+  /// In en, this message translates to:
+  /// **'Keep RFQ'**
+  String get keepRfq;
+
+  /// No description provided for @cancelRfqAsk.
+  ///
+  /// In en, this message translates to:
+  /// **'Cancel {name}? This can\'t be undone in the app.'**
+  String cancelRfqAsk(String name);
+
+  /// No description provided for @rfqCancelled.
+  ///
+  /// In en, this message translates to:
+  /// **'RFQ cancelled.'**
+  String get rfqCancelled;
+
+  /// No description provided for @unsavedTitle.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave without saving?'**
+  String get unsavedTitle;
+
+  /// No description provided for @unsavedBody.
+  ///
+  /// In en, this message translates to:
+  /// **'Your changes to this RFQ will be lost.'**
+  String get unsavedBody;
+
+  /// No description provided for @leaveAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Leave'**
+  String get leaveAction;
+
+  /// No description provided for @stayAction.
+  ///
+  /// In en, this message translates to:
+  /// **'Stay'**
+  String get stayAction;
+
+  /// No description provided for @billDate.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill date'**
+  String get billDate;
+
+  /// No description provided for @billNoRequired.
+  ///
+  /// In en, this message translates to:
+  /// **'Enter the supplier\'s bill no.'**
+  String get billNoRequired;
+
+  /// No description provided for @billCreated.
+  ///
+  /// In en, this message translates to:
+  /// **'Bill {ref} created.'**
+  String billCreated(String ref);
+
+  /// No description provided for @sharePo.
+  ///
+  /// In en, this message translates to:
+  /// **'Share PO'**
+  String get sharePo;
+
+  /// No description provided for @pickColour.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a colour'**
+  String get pickColour;
+
+  /// No description provided for @searchStyles.
+  ///
+  /// In en, this message translates to:
+  /// **'Style name or code'**
+  String get searchStyles;
+
+  /// No description provided for @pickStyleFirst.
+  ///
+  /// In en, this message translates to:
+  /// **'Pick a style and colour'**
+  String get pickStyleFirst;
+
+  /// No description provided for @viewOnly.
+  ///
+  /// In en, this message translates to:
+  /// **'View only'**
+  String get viewOnly;
+
+  /// No description provided for @receivedLegend.
+  ///
+  /// In en, this message translates to:
+  /// **'Under each size: pairs received'**
+  String get receivedLegend;
 }
 
 class _AppLocalizationsDelegate

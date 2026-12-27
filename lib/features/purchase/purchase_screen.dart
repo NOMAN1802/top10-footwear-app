@@ -14,22 +14,27 @@ import '../../widgets/shell_menu.dart';
 
 /// 10 Purchases (Purchases.dc.html): RFQ / PO list by status, search,
 /// New RFQ for the purchase officer. Outlet managers see only goods coming
-/// to their outlet and can receive them (Schema.md §4).
+/// to their outlet and can receive them; management opens the list from
+/// Reports ([onBack]) and only looks (Schema.md §4).
 class PurchaseScreen extends StatelessWidget {
-  const PurchaseScreen({super.key, this.initialFilter});
+  const PurchaseScreen({super.key, this.initialFilter, this.onBack});
+  final VoidCallback? onBack;
   final PoFilter? initialFilter;
 
   @override
   Widget build(BuildContext context) {
     final s = context.read<SessionViewModel>();
-    final officer = s.user!.roles.contains(Role.purchaseOfficer);
+    final u = s.user!;
     return ChangeNotifierProvider(
       create: (_) => PurchaseViewModel(
         s.repos,
-        onlyWarehouseId: officer ? null : s.outlet!.id,
+        warehouseIds: u.viewsPurchase
+            ? {for (final w in s.places) w.id}
+            : {s.outlet!.id},
         filter: initialFilter,
       )..load(),
-      child: _PurchaseView(officer: officer),
+      child: _PurchaseView(
+          officer: u.can(AppFunction.purchase), allFilters: u.viewsPurchase, onBack: onBack),
     );
   }
 }
@@ -54,8 +59,10 @@ BadgeTone poBadgeTone(PoBadge b) => switch (b) {
     };
 
 class _PurchaseView extends StatefulWidget {
-  const _PurchaseView({required this.officer});
+  const _PurchaseView({required this.officer, required this.allFilters, this.onBack});
   final bool officer;
+  final bool allFilters;
+  final VoidCallback? onBack;
   @override
   State<_PurchaseView> createState() => _PurchaseViewState();
 }
@@ -85,14 +92,15 @@ class _PurchaseViewState extends State<_PurchaseView> {
           PoFilter.toBill => t.filterToBill,
           PoFilter.done => t.filterDone,
         };
-    final filters = widget.officer
+    final filters = widget.allFilters
         ? PoFilter.values
         : const [PoFilter.toReceive, PoFilter.done];
     final visible = vm.visible;
     return Scaffold(
       appBar: AppHeader(
         title: t.purchaseTitle,
-        meta: t.purchaseMeta,
+        meta: widget.allFilters && !widget.officer ? t.viewOnly : t.purchaseMeta,
+        onBack: widget.onBack,
         action: Row(mainAxisSize: MainAxisSize.min, children: [
           if (widget.officer)
             FilledButton.icon(

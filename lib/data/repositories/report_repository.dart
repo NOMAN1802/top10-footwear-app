@@ -22,4 +22,8 @@ abstract interface class ReportRepository {
   /// purchases (goods delivered there); null = every warehouse.
   Future<PeriodReport> periodReport(ReportPeriod period,
       {required List<int> configIds, List<int>? warehouseIds});
+
+  /// The same report for picked days [from]–[to] (Generate report).
+  Future<PeriodReport> rangeReport(DateTime from, DateTime to,
+      {required List<int> configIds, List<int>? warehouseIds});
 }

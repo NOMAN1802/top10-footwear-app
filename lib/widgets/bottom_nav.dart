@@ -18,6 +18,8 @@ class AppBottomNav extends StatelessWidget {
         AppTab.stock => Icons.inventory_2_outlined,
         AppTab.purchase => Icons.local_shipping_outlined,
         AppTab.reports => Icons.bar_chart_outlined,
+        AppTab.staff => Icons.groups_outlined,
+        AppTab.users => Icons.admin_panel_settings_outlined,
       };
 
   static String label(AppLocalizations t, AppTab tab) => switch (tab) {
@@ -26,6 +28,8 @@ class AppBottomNav extends StatelessWidget {
         AppTab.stock => t.navStock,
         AppTab.purchase => t.navPurchase,
         AppTab.reports => t.navReports,
+        AppTab.staff => t.navStaff,
+        AppTab.users => t.navUsers,
       };
 
   @override

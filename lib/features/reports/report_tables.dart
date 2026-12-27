@@ -1,17 +1,16 @@
 import 'dart:convert';
 import 'dart:typed_data';
 
-import 'package:flutter/services.dart' show rootBundle;
 import 'package:material_ui/material_ui.dart' show Color;
-import 'package:pdf/pdf.dart';
-import 'package:pdf/widgets.dart' as pw;
 
 import '../../core/format.dart';
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme.dart';
+import '../../models/catalog.dart';
 import '../../models/pos.dart';
 import '../../models/report.dart';
 import '../../state/tab_vms.dart';
+import '../../widgets/charts.dart';
 
 /// One table of "View as table · export" (UISpec.md §6).
 class ReportTable {
@@ -28,6 +27,7 @@ List<String> bucketLabels(List<ReportBucket> bs, ReportPeriod p) => [
         switch (p) {
           ReportPeriod.days7 => Fmt.weekday(b.from),
           ReportPeriod.months12 => Fmt.month(b.from),
+          ReportPeriod.custom => '${b.from.day} ${Fmt.month(b.from)}',
           ReportPeriod.days30 => '${b.from.day}–${b.to.day}'
               '${i == 0 || bs[i - 1].to.month != b.to.month ? ' ${Fmt.month(b.to)}' : ''}',
         },
@@ -68,20 +68,80 @@ Color methodColor(PaymentMethod m) => switch (m.chartSlot) {
       _ => AppColors.disabled,
     };
 
-/// Payment split parts in chart order, for [SplitBar].
-List<(String, double, Color)> paymentParts(
-        AppLocalizations t, Iterable<PaymentMethod> methods, Map<int, double> byMethod) =>
-    [
-      for (final m in (methods.toList()..sort((a, b) => a.chartSlot.compareTo(b.chartSlot))))
-        (methodName(t, m), byMethod[m.id] ?? 0, methodColor(m)),
-    ];
+/// Payment split slices in chart order: amount and share, or share only.
+List<DonutPart> paymentParts(
+    AppLocalizations t, Iterable<PaymentMethod> methods, Map<int, double> byMethod,
+    {bool shareOnly = false}) {
+  final total = byMethod.values.fold<double>(0, (a, v) => a + (v > 0 ? v : 0));
+  return [
+    for (final m in (methods.toList()..sort((a, b) => a.chartSlot.compareTo(b.chartSlot))))
+      DonutPart(methodName(t, m), byMethod[m.id] ?? 0, methodColor(m),
+          text: shareOnly
+              ? sharePct(byMethod[m.id] ?? 0, total)
+              : '${Fmt.pairs(byMethod[m.id] ?? 0)} · ${sharePct(byMethod[m.id] ?? 0, total)}'),
+  ];
+}
 
-List<ReportTable> buildReportTables(AppLocalizations t, ReportsViewModel vm, bool bangla) {
-  final r = vm.data!;
+String categoryName(Category? c, bool bangla) =>
+    c == null ? '' : (bangla ? (c.nameBn ?? c.name) : c.name);
+
+/// Sizes, categories, best sellers and payments: the sales detail shared
+/// by the Reports tables and the sales report.
+List<ReportTable> salesTables(
+  AppLocalizations t,
+  PeriodReport r, {
+  required Map<int, Category> categories,
+  required Map<int, Style> styles,
+  required List<PaymentMethod> methods,
+  required bool bangla,
+}) {
   final s = r.summary;
   final catTotal = r.salesByCategory.values.fold<double>(0, (a, b) => a + (b > 0 ? b : 0));
   final payTotal = s.byMethod.values.fold<double>(0, (a, b) => a + (b > 0 ? b : 0));
-  String pct(double v, double total) => sharePct(v, total);
+  return [
+    ReportTable(t.pairsBySize, [t.sizeCol, t.pairsUnit], [
+      for (final e in sizeRows(r)) [e.key, '${e.value}'],
+    ]),
+    ReportTable(t.salesByCategory, [t.categoryCol, t.salesLabel, t.shareCol], [
+      for (final e in (r.salesByCategory.entries.toList()..sort((a, b) => b.value.compareTo(a.value))))
+        [categoryName(categories[e.key], bangla), Fmt.plain(e.value), sharePct(e.value, catTotal)],
+    ]),
+    ReportTable(t.bestSellers, ['#', t.styleCol, t.pairsUnit], [
+      for (final (i, e) in r.bestSellers(10).indexed)
+        ['${i + 1}', styles[e.key]?.displayName(bangla) ?? '', '${e.value}'],
+    ]),
+    ReportTable(t.paymentMethods, [t.methodCol, t.salesLabel, t.shareCol], [
+      for (final m in methods)
+        [
+          methodName(t, m),
+          Fmt.plain(s.byMethod[m.id] ?? 0),
+          sharePct(s.byMethod[m.id] ?? 0, payTotal),
+        ],
+    ]),
+  ];
+}
+
+/// The tables behind the Reports charts ("View as table · export").
+List<ReportTable> buildReportTables(AppLocalizations t, ReportsViewModel vm, bool bangla) {
+  final r = vm.data!;
+  final s = r.summary;
+  final outlets = vm.salesByOutlet(r);
+  if (!vm.showSales) {
+    return [
+      ReportTable(t.reportsTitle, ['', ''], [
+        [t.purchasesLabel, Fmt.plain(r.purchases)],
+      ]),
+      ReportTable(t.purchasesTrend, [t.periodCol, t.purchasesLabel], [
+        for (final b in r.buckets) [bucketLong(b), Fmt.plain(b.purchases)],
+      ]),
+      ReportTable(t.purchasesBySupplier, [t.supplierCol, t.purchasesLabel, t.shareCol], [
+        for (final (n, v) in vm.bySupplier) [n, Fmt.plain(v), sharePct(v, r.purchases)],
+      ]),
+      ReportTable(t.stockByOutlet, [t.outletCol, t.pairsUnit], [
+        for (final (n, v) in vm.stockByPlace) [n, Fmt.pairs(v)],
+      ]),
+    ];
+  }
   return [
     ReportTable(t.reportsTitle, ['', ''], [
       [t.salesLabel, Fmt.plain(s.sales)],
@@ -94,70 +154,33 @@ List<ReportTable> buildReportTables(AppLocalizations t, ReportsViewModel vm, boo
     ReportTable(t.purchasesVsSales, [t.periodCol, t.salesLabel, t.purchasesLabel], [
       for (final b in r.buckets) [bucketLong(b), Fmt.plain(b.sales), Fmt.plain(b.purchases)],
     ]),
-    ReportTable(t.pairsBySize, [t.sizeCol, t.pairsUnit], [
-      for (final e in sizeRows(r)) [e.key, '${e.value}'],
-    ]),
-    ReportTable(t.salesByCategory, [t.categoryCol, t.salesLabel, t.shareCol], [
-      for (final e in (r.salesByCategory.entries.toList()..sort((a, b) => b.value.compareTo(a.value))))
-        [
-          bangla ? (vm.categories[e.key]?.nameBn ?? vm.categories[e.key]?.name ?? '') : (vm.categories[e.key]?.name ?? ''),
-          Fmt.plain(e.value),
-          pct(e.value, catTotal),
-        ],
-    ]),
-    ReportTable(t.bestSellers, ['#', t.styleCol, t.pairsUnit], [
-      for (final (i, e) in r.bestSellers(10).indexed)
-        ['${i + 1}', vm.styles[e.key]?.displayName(bangla) ?? '', '${e.value}'],
-    ]),
-    ReportTable(t.paymentMethods, [t.methodCol, t.salesLabel, t.shareCol], [
-      for (final m in vm.methods)
-        [methodName(t, m), Fmt.plain(s.byMethod[m.id] ?? 0), pct(s.byMethod[m.id] ?? 0, payTotal)],
-    ]),
+    if (outlets.length > 1)
+      ReportTable(t.salesByOutlet, [t.outletCol, t.salesLabel, t.shareCol], [
+        for (final (n, v) in outlets) [n, Fmt.plain(v), sharePct(v, s.sales)],
+      ]),
+    ...salesTables(t, r,
+        categories: vm.categories, styles: vm.styles, methods: vm.methods, bangla: bangla),
   ];
 }
 
 /// CSV with one block per table; UTF-8 with BOM so Excel shows Bangla.
-Uint8List reportCsv(List<ReportTable> tables, String heading) {
+Uint8List reportCsv(List<ReportTable> tables, String heading,
+    {List<(String, String)> kpis = const []}) {
   String cell(String v) => v.contains(RegExp(r'[",\n]')) ? '"${v.replaceAll('"', '""')}"' : v;
+  String plain(String v) => cell(v.replaceAll('৳', '').trim());
   final b = StringBuffer()..writeln(cell(heading));
+  if (kpis.isNotEmpty) b.writeln();
+  for (final (l, v) in kpis) {
+    b.writeln('${cell(l)},${plain(v)}');
+  }
   for (final tb in tables) {
     b
       ..writeln()
       ..writeln(cell(tb.title));
     if (tb.headers.any((h) => h.isNotEmpty)) b.writeln(tb.headers.map(cell).join(','));
     for (final r in tb.rows) {
-      b.writeln(r.map((v) => cell(v.replaceAll('৳', '').trim())).join(','));
+      b.writeln(r.map(plain).join(','));
     }
   }
   return Uint8List.fromList([0xEF, 0xBB, 0xBF, ...utf8.encode(b.toString())]);
-}
-
-Future<Uint8List> reportPdf(List<ReportTable> tables, String heading) async {
-  final latin = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSans-Variable.ttf'));
-  final bengali = pw.Font.ttf(await rootBundle.load('assets/fonts/NotoSansBengali-Variable.ttf'));
-  final doc = pw.Document();
-  doc.addPage(pw.MultiPage(
-    pageFormat: PdfPageFormat.a4,
-    margin: const pw.EdgeInsets.all(32),
-    theme: pw.ThemeData.withFont(base: latin, bold: latin, fontFallback: [bengali]),
-    build: (_) => [
-      pw.Text(heading, style: pw.TextStyle(fontSize: 15, fontWeight: pw.FontWeight.bold)),
-      pw.SizedBox(height: 10),
-      for (final tb in tables) ...[
-        pw.SizedBox(height: 10),
-        pw.Text(tb.title, style: pw.TextStyle(fontSize: 12, fontWeight: pw.FontWeight.bold)),
-        pw.SizedBox(height: 4),
-        pw.TableHelper.fromTextArray(
-          headers: tb.headers.any((h) => h.isNotEmpty) ? tb.headers : null,
-          data: [for (final r in tb.rows) [for (final v in r) v.replaceAll('৳', 'Tk')]],
-          cellStyle: const pw.TextStyle(fontSize: 9),
-          headerStyle: pw.TextStyle(fontSize: 9, fontWeight: pw.FontWeight.bold),
-          cellAlignments: {
-            for (var i = 1; i < tb.headers.length; i++) i: pw.Alignment.centerRight,
-          },
-        ),
-      ],
-    ],
-  ));
-  return doc.save();
 }

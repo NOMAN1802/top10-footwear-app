@@ -10,6 +10,7 @@ import 'core/router.dart';
 import 'core/theme.dart';
 import 'data/printing/receipt_printer.dart';
 import 'data/repositories.dart';
+import 'state/attendance_vms.dart';
 import 'state/pos_vm.dart';
 import 'state/session_vm.dart';
 
@@ -28,6 +29,7 @@ class FootwearApp extends StatefulWidget {
 class _FootwearAppState extends State<FootwearApp> with WidgetsBindingObserver {
   late final SessionViewModel _session = SessionViewModel(widget.repos);
   late final PosViewModel _pos = PosViewModel(_session);
+  late final MyAttendanceViewModel _attendance = MyAttendanceViewModel(_session);
   late final ReceiptPrinter _printer = widget.printer ?? PdfReceiptPrinter();
   late final GoRouter _router = buildRouter(_session);
   StreamSubscription<List<ConnectivityResult>>? _net;
@@ -69,8 +71,14 @@ class _FootwearAppState extends State<FootwearApp> with WidgetsBindingObserver {
 
   void _onSession() {
     final now = _session.signedIn;
-    if (now && !_wasSignedIn) _pos.loadCounter();
-    if (!now && _wasSignedIn) _pos.reset();
+    if (now && !_wasSignedIn) {
+      _pos.loadCounter();
+      _attendance.load();
+    }
+    if (!now && _wasSignedIn) {
+      _pos.reset();
+      _attendance.reset();
+    }
     _wasSignedIn = now;
   }
 
@@ -81,6 +89,7 @@ class _FootwearAppState extends State<FootwearApp> with WidgetsBindingObserver {
     _session.removeListener(_onSession);
     WidgetsBinding.instance.removeObserver(this);
     _router.dispose();
+    _attendance.dispose();
     _pos.dispose();
     _session.dispose();
     super.dispose();
@@ -91,6 +100,7 @@ class _FootwearAppState extends State<FootwearApp> with WidgetsBindingObserver {
         providers: [
           ChangeNotifierProvider.value(value: _session),
           ChangeNotifierProvider.value(value: _pos),
+          ChangeNotifierProvider.value(value: _attendance),
           Provider<ReceiptPrinter>.value(value: _printer),
         ],
         child: Consumer<SessionViewModel>(

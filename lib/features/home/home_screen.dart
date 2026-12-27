@@ -5,18 +5,23 @@ import 'package:provider/provider.dart';
 import '../../core/format.dart';
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme.dart';
+import '../../models/staff.dart';
 import '../../models/user.dart';
+import '../../state/attendance_vms.dart';
 import '../../state/pos_vm.dart';
 import '../../state/session_vm.dart';
 import '../../state/tab_vms.dart';
 import '../../widgets/charts.dart';
-import '../reports/report_tables.dart';
 import '../../widgets/components.dart';
 import '../../widgets/shell_menu.dart';
+import '../../widgets/staff_widgets.dart';
+import '../attendance/attendance_card.dart';
+import '../reports/report_tables.dart';
 import 'opening_cash_sheet.dart';
 
-/// 02 Home (Home.dc.html): counter, today's sales, payment split,
-/// last 7 days chart, low stock.
+/// 02 Home (Home.dc.html): attendance, counter, today's sales with the
+/// payment donut, pairs by category, last 7 days chart, staff today (outlet
+/// manager), low stock.
 class HomeScreen extends StatelessWidget {
   const HomeScreen({super.key});
 
@@ -41,17 +46,37 @@ class _HomeView extends StatefulWidget {
 class _HomeViewState extends State<_HomeView> {
   bool _asked = false;
 
+  /// "Staff today", for users who may see the attendance of others.
+  AttendanceViewModel? _staff;
+
+  @override
+  void initState() {
+    super.initState();
+    final s = context.read<SessionViewModel>();
+    if (s.user!.can(AppFunction.othersAttendance)) {
+      _staff = AttendanceViewModel(s.repos, places: [s.outlet!], withUnplaced: false)..load();
+    }
+  }
+
+  @override
+  void dispose() {
+    _staff?.dispose();
+    super.dispose();
+  }
+
   @override
   Widget build(BuildContext context) {
     final t = AppLocalizations.of(context);
     final s = context.watch<SessionViewModel>();
     final pos = context.watch<PosViewModel>();
     final vm = context.watch<HomeViewModel>();
-    final now = DateTime.now();
+    final att = context.watch<MyAttendanceViewModel>();
+    final now = s.repos.now();
+    final u = s.user!;
 
-    // J1 step 3: no open counter → ask for opening cash once.
+    // J1 step 3: no open counter → ask for opening cash once, after check-in.
     if (!_asked && pos.counterLoaded && pos.counterSession == null &&
-        s.user!.sells && s.counter != null) {
+        att.loaded && !att.mustCheckIn && u.sells && s.counter != null) {
       _asked = true;
       WidgetsBinding.instance.addPostFrameCallback((_) async {
         if (!mounted) return;
@@ -83,14 +108,15 @@ class _HomeViewState extends State<_HomeView> {
           final sum = d.summary;
           return RefreshIndicator(
             onRefresh: () async {
-              await pos.loadCounter();
-              await vm.load();
+              await Future.wait([pos.loadCounter(), vm.load(), att.load(), ?_staff?.load()]);
             },
             color: AppColors.brand,
             child: ListView(
               padding: const EdgeInsets.all(AppSpace.aroundCard),
               children: [
-                if (s.user!.sells) ...[
+                AttendanceCard(staffCheckIn: true, onChanged: _staff?.load),
+                const SizedBox(height: AppSpace.cardGap),
+                if ((u.sells || u.can(AppFunction.closeDay)) && s.counter != null) ...[
                   _CounterCard(onChanged: vm.load),
                   const SizedBox(height: AppSpace.cardGap),
                 ],
@@ -128,15 +154,42 @@ class _HomeViewState extends State<_HomeView> {
                           Expanded(child: Kpi(label: t.avgBill, value: Fmt.pairs(sum.avgBill))),
                         ]),
                         const SizedBox(height: 14),
-                        Semantics(
-                          label: t.salesByMethod,
-                          child: SplitBar(
-                              parts: paymentParts(t, pos.methods.values, sum.byMethod)),
+                        Text(t.paymentSplit, style: AppText.bodyStrong),
+                        const SizedBox(height: 8),
+                        DonutChart(
+                          center: Fmt.short(sum.sales),
+                          centerLabel: t.takaReceived,
+                          emptyText: t.nothingYet,
+                          parts: paymentParts(t, pos.methods.values, sum.byMethod),
                         ),
                       ]),
                     ),
                   ]),
                 ),
+                const SizedBox(height: AppSpace.cardGap),
+                AppCard(
+                  title: '${t.pairsByCategory} · ${[t.today, t.yesterday, t.period7][vm.range.index]}',
+                  child: DonutChart(
+                    center: '${sum.pairs}',
+                    centerLabel: t.pairsUnit,
+                    emptyText: t.nothingYet,
+                    parts: DonutChart.top(
+                      [
+                        for (final (c, n) in d.pairsByCategory)
+                          (s.bangla ? (c.nameBn ?? c.name) : c.name, n.toDouble()),
+                      ],
+                      t.other,
+                      text: (v, total) => '${v.round()} · ${sharePct(v, total)}',
+                    ),
+                  ),
+                ),
+                if (_staff != null) ...[
+                  const SizedBox(height: AppSpace.cardGap),
+                  ListenableBuilder(
+                    listenable: _staff!,
+                    builder: (_, _) => _StaffTodayCard(people: _staff!.data),
+                  ),
+                ],
                 const SizedBox(height: AppSpace.cardGap),
                 AppCard(
                   title: t.last7Days,
@@ -176,7 +229,7 @@ class _HomeViewState extends State<_HomeView> {
                   ),
                   child: InkWell(
                     borderRadius: BorderRadius.circular(AppSpace.rCard),
-                    onTap: () => context.go('/stock'),
+                    onTap: u.can(AppFunction.viewStock) ? () => context.go('/stock') : null,
                     child: Padding(
                       padding: const EdgeInsets.all(AppSpace.cardPad),
                       child: Row(children: [
@@ -217,6 +270,35 @@ class _HomeViewState extends State<_HomeView> {
   }
 }
 
+/// Outlet manager: who is here today, tap for the list (AppFlow J8).
+class _StaffTodayCard extends StatelessWidget {
+  const _StaffTodayCard({required this.people});
+
+  /// Null while loading or when attendance can't be read.
+  final List<StaffDay>? people;
+
+  @override
+  Widget build(BuildContext context) {
+    final t = AppLocalizations.of(context);
+    final x = AttendanceTotals((people ?? const []).map((p) => p.today));
+    return AppCard(
+      title: t.staffToday,
+      trailing: GestureDetector(
+        onTap: () => context.push('/attendance'),
+        child: Text(t.attendance,
+            style: AppText.bodyStrong.copyWith(color: AppColors.brand, fontSize: 13)),
+      ),
+      child: people == null
+          ? Text('—', style: AppText.meta)
+          : DonutChart(
+              center: '${x.of(DayStatus.present) + x.of(DayStatus.late)}/${people!.length}',
+              centerLabel: t.stPresent,
+              parts: attendanceParts(t, x, withOff: true),
+            ),
+    );
+  }
+}
+
 class _CounterCard extends StatelessWidget {
   const _CounterCard({required this.onChanged});
   final VoidCallback onChanged;
@@ -228,6 +310,8 @@ class _CounterCard extends StatelessWidget {
     final pos = context.watch<PosViewModel>();
     final open = pos.counterOpen;
     final cs = pos.counterSession;
+    final u = s.user!;
+    final mustCheckIn = context.watch<MyAttendanceViewModel>().mustCheckIn;
     return AppCard(
       title: s.counter?.name ?? t.counter,
       trailing: Row(mainAxisSize: MainAxisSize.min, children: [
@@ -249,35 +333,41 @@ class _CounterCard extends StatelessWidget {
         Text(
           open && cs != null
               ? t.openedAt(Fmt.time(cs.startAt ?? DateTime.now()), Fmt.plain(cs.openingCash))
-              : t.counterClosedHint,
+              : mustCheckIn
+                  ? t.checkInFirst
+                  : t.counterClosedHint,
           style: AppText.meta,
         ),
         const SizedBox(height: 12),
         if (open)
           Row(children: [
-            Expanded(
-              flex: 3,
-              child: FilledButton.icon(
-                onPressed: () => context.push('/sell'),
-                icon: const Icon(Icons.shopping_bag_outlined, size: 18),
-                label: Text(t.newSale),
+            if (u.sells)
+              Expanded(
+                flex: 3,
+                child: FilledButton.icon(
+                  onPressed: () => context.push('/sell'),
+                  icon: const Icon(Icons.shopping_bag_outlined, size: 18),
+                  label: Text(t.newSale),
+                ),
               ),
-            ),
-            const SizedBox(width: 10),
-            Expanded(
-              flex: 2,
-              child: OutlinedButton(
-                onPressed: () => context.push('/close-day'),
-                child: Text(t.closeDay),
+            if (u.sells && u.can(AppFunction.closeDay)) const SizedBox(width: 10),
+            if (u.can(AppFunction.closeDay))
+              Expanded(
+                flex: 2,
+                child: OutlinedButton(
+                  onPressed: () => context.push('/close-day'),
+                  child: Text(t.closeDay),
+                ),
               ),
-            ),
           ])
-        else
+        else if (u.sells)
           FilledButton(
-            onPressed: () async {
-              final ok = await showOpeningCashSheet(context);
-              if (ok == true) onChanged();
-            },
+            onPressed: mustCheckIn
+                ? null
+                : () async {
+                    final ok = await showOpeningCashSheet(context);
+                    if (ok == true) onChanged();
+                  },
             child: Text(t.openCounter),
           ),
       ]),

@@ -31,8 +31,17 @@ abstract final class AppColors {
   static const chart2 = Color(0xFFF47230); // Purchases, bKash
   static const chart3 = Color(0xFF00B894); // Card
   static const chart4 = Color(0xFFF2A600); // Nagad
+  static const chart5 = Color(0xFFEE7FAC); // fifth category, donuts only
+  static const chartSlots = [chart1, chart2, chart3, chart4, chart5];
   static const chart1Stripe = Color(0xFFA9CBF2);
   static const chartGrid = Color(0xFFEDEFF2);
+
+  // Attendance donut and calendar (UISpec.md §6).
+  static const attPresent = Color(0xFF0AAC23);
+  static const attLate = Color(0xFFFBB315);
+  static const attAbsent = Color(0xFF8A94A0);
+  static const attLeave = Color(0xFF257DE0);
+  static const successTint = Color(0xFFEAF6EE);
 }
 
 /// Spacing and shape from UISpec.md §4 (4 px grid).

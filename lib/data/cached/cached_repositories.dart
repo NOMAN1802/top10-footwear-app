@@ -101,4 +101,13 @@ class CachedReportRepository extends _Cached implements ReportRepository {
           () => _inner.periodReport(period, configIds: configIds, warehouseIds: warehouseIds),
           (v) => v.toJson(),
           (j) => PeriodReport.fromJson(Map<String, dynamic>.from(j as Map)));
+
+  @override
+  Future<PeriodReport> rangeReport(DateTime from, DateTime to,
+          {required List<int> configIds, List<int>? warehouseIds}) =>
+      keep(
+          'report:custom:${_d(from)}:${_d(to)}:${_ids(configIds)}:${_ids(warehouseIds)}',
+          () => _inner.rangeReport(from, to, configIds: configIds, warehouseIds: warehouseIds),
+          (v) => v.toJson(),
+          (j) => PeriodReport.fromJson(Map<String, dynamic>.from(j as Map)));
 }

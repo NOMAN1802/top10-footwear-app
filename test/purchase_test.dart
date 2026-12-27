@@ -86,7 +86,7 @@ void main() {
     expect(await rc2.validate(), isTrue);
     await ed.reload();
     expect(ed.po!.badge, PoBadge.toBill);
-    expect(await ed.bill(), isTrue);
+    expect(await ed.bill(supplierBillNo: 'INV-9002'), isTrue);
     expect(ed.po!.badge, PoBadge.billed);
     expect(poStage(ed.po!), 3);
   });
@@ -98,7 +98,7 @@ void main() {
     expect(vm.visible.map((p) => p.name), ['P00042', 'P00041']);
     vm.setQuery('CH-7781');
     expect(vm.visible.single.name, 'P00041');
-    final mgr = PurchaseViewModel(repos, onlyWarehouseId: 1, filter: PoFilter.toReceive);
+    final mgr = PurchaseViewModel(repos, warehouseIds: {1}, filter: PoFilter.toReceive);
     await mgr.load();
     expect(mgr.visible.single.name, 'P00042');
   });

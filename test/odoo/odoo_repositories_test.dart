@@ -7,12 +7,15 @@ import 'package:top10_footwear/data/odoo/odoo_context.dart';
 import 'package:top10_footwear/data/odoo/odoo_fields.dart';
 import 'package:top10_footwear/data/odoo/odoo_repositories.dart';
 import 'package:top10_footwear/data/odoo/session_store.dart';
+import 'package:top10_footwear/data/repositories/access_repository.dart';
 import 'package:top10_footwear/data/repositories/auth_repository.dart';
 import 'package:top10_footwear/data/repositories/pos_repository.dart';
 import 'package:top10_footwear/data/repositories/purchase_repository.dart';
+import 'package:top10_footwear/data/repositories/staff_repository.dart';
 import 'package:top10_footwear/models/purchase.dart';
 import 'package:top10_footwear/models/report.dart';
 import 'package:top10_footwear/models/pos.dart';
+import 'package:top10_footwear/models/staff.dart';
 import 'package:top10_footwear/models/user.dart';
 
 import 'fake_odoo.dart';
@@ -484,6 +487,129 @@ void main() {
       expect(ctx.client.db, 'top10_test');
       expect(await store.read(), isNull, reason: 'old server session dropped');
       expect(() => ctx.client.configure(baseUrl: 'http://other.test', db: 'x'), throwsArgumentError);
+    });
+  });
+
+  group('staff', () {
+    final day = DateTime(2026, 12, 7);
+
+    test('employees: outlet from work address or department, shift, code', () async {
+      await auth.signIn(login: 'nasrin', password: 'secret');
+      final staff = OdooStaffRepository(ctx);
+      final rahim = (await staff.employeeOfUser(6))!;
+      expect(rahim.code, 'EMP-0031');
+      expect(rahim.warehouseId, 1);
+      expect(rahim.job!.name, 'Cashier');
+      expect(rahim.schedule!.shift, '10:00 – 19:00');
+      expect(rahim.schedule!.offDays, {DateTime.friday});
+      final all = await staff.employees();
+      // Gulshan and the warehouse share an address, so the department decides.
+      expect(all.firstWhere((e) => e.name == 'Popy Akter').warehouseId, 2);
+      expect((await staff.employees(warehouseIds: [2])).single.name, 'Popy Akter');
+    });
+
+    test('a cashier reads employees without the badge ID', () async {
+      await auth.signIn(login: 'rahim', password: 'secret');
+      expect((await OdooStaffRepository(ctx).employeeOfUser(6))!.code, '');
+    });
+
+    test('own check-in without PIN, others only with the right PIN', () async {
+      await auth.signIn(login: 'rahim', password: 'secret');
+      final staff = OdooStaffRepository(ctx);
+      await staff.checkInOut(31);
+      final r = (await staff.attendance([31], day, day)).single;
+      expect(r.checkIn.toUtc(), DateTime.utc(2026, 12, 7, 4, 22));
+      expect(r.checkOut, isNull);
+      await staff.checkInOut(31);
+      expect((await staff.attendance([31], day, day)).single.checkOut, isNotNull);
+      await expectLater(staff.checkInOut(33, pin: '0000'),
+          throwsA(isA<StaffException>().having((e) => e.code, 'code', 'wrong_pin')));
+      await staff.checkInOut(33, pin: '3333');
+      expect(await staff.attendance([33], day, day), hasLength(1));
+    });
+
+    test('approved leave; none when Time Off is not installed', () async {
+      await auth.signIn(login: 'nasrin', password: 'secret');
+      final staff = OdooStaffRepository(ctx);
+      expect((await staff.leaves([32], day, day)).single.name, 'Casual leave');
+      odoo.timeOff = false;
+      expect(await staff.leaves([32], day, day), isEmpty);
+    });
+
+    test('edit writes job, outlet, manager and PIN', () async {
+      await auth.signIn(login: 'arif', password: 'secret');
+      final staff = OdooStaffRepository(ctx);
+      final e = (await staff.employee(31))!;
+      final saved = await staff.saveEmployee(
+          e.copyWith(job: const JobPosition(id: 3, name: 'Salesman'), warehouseId: 2),
+          newPin: '9876');
+      final w = odoo.calls.lastWhere((c) => c.model == 'hr.employee' && c.method == 'write');
+      final v = w.args[1] as Map;
+      expect(v['department_id'], 8, reason: 'Gulshan shares its address');
+      expect(v['pin'], '9876');
+      expect(saved.job!.name, 'Salesman');
+    });
+  });
+
+  group('users and access', () {
+    test('admin signs in with staff, users and reports', () async {
+      final a = await auth.signIn(login: 'arif', password: 'secret');
+      expect(a.roles, {Role.admin});
+      expect(a.tabs, [AppTab.staff, AppTab.users, AppTab.reports]);
+    });
+
+    test('role defaults need no extra group; a switch adds the custom ones', () async {
+      await auth.signIn(login: 'arif', password: 'secret');
+      final access = OdooAccessRepository(ctx);
+      final rahim = (await access.users()).firstWhere((u) => u.login == 'rahim');
+      expect(rahim.role, Role.cashier);
+      expect(rahim.access, isNull);
+      expect(rahim.can(AppFunction.refundOnly), isFalse);
+      final saved = await access.save(AppUser(
+        uid: rahim.uid,
+        name: rahim.name,
+        login: rahim.login,
+        roles: rahim.roles,
+        allowedConfigIds: rahim.allowedConfigIds,
+        allowedWarehouseIds: const [1, 2],
+        access: {...defaultAccess(Role.cashier), AppFunction.refundOnly}..remove(AppFunction.closeDay),
+      ));
+      expect(saved.can(AppFunction.refundOnly), isTrue);
+      expect(saved.can(AppFunction.closeDay), isFalse);
+      expect(saved.allowedWarehouseIds, [1, 2]);
+      // The next sign-in gets the same switches from has_group.
+      final again = await auth.signIn(login: 'rahim', password: 'secret');
+      expect(again.functions, saved.functions);
+    });
+
+    test('new user is linked to the employee; login must be free', () async {
+      await auth.signIn(login: 'arif', password: 'secret');
+      final access = OdooAccessRepository(ctx);
+      const popy = AppUser(uid: 0, name: 'Popy Akter', login: 'popy', roles: {Role.cashier},
+          allowedConfigIds: [], allowedWarehouseIds: [2]);
+      final u = await access.save(popy, password: 'longenough', employeeId: 33);
+      expect(u.uid, greaterThan(0));
+      expect(u.role, Role.cashier);
+      expect((await OdooStaffRepository(ctx).employee(33))!.userId, u.uid);
+      await expectLater(access.save(popy, password: 'longenough'),
+          throwsA(isA<AccessException>().having((e) => e.code, 'code', 'login_taken')));
+    });
+
+    test('block archives the user', () async {
+      await auth.signIn(login: 'arif', password: 'secret');
+      final u = await OdooAccessRepository(ctx).setBlocked(6, true);
+      expect(u.active, isFalse);
+    });
+
+    test('without the add-on nothing is saved', () async {
+      await auth.signIn(login: 'arif', password: 'secret');
+      odoo.addon = false;
+      final access = OdooAccessRepository(ctx);
+      final u = (await access.users()).firstWhere((u) => u.login == 'rahim');
+      await expectLater(
+          access.save(u.copyWith(access: {...defaultAccess(Role.cashier), AppFunction.reports})),
+          throwsA(isA<AccessException>().having((e) => e.code, 'code', 'addon_missing')));
+      expect(odoo.calls.any((c) => c.model == 'res.users' && c.method == 'write'), isFalse);
     });
   });
 

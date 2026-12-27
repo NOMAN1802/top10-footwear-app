@@ -8,7 +8,8 @@ class ReportPoint {
   final int series;
 }
 
-enum ReportPeriod { days7, days30, months12 }
+/// `custom`: dates picked on Generate report.
+enum ReportPeriod { days7, days30, months12, custom }
 
 /// Headline numbers for Home and Reports.
 class SalesSummary {
@@ -102,7 +103,25 @@ List<ReportBucket> reportBuckets(ReportPeriod p, DateTime now) {
             return ReportBucket(from: from, to: i == 0 ? today : end, soFar: i == 0);
           }(),
       ];
+    case ReportPeriod.custom:
+      return rangeBuckets(today, today, now);
   }
+}
+
+/// Buckets for picked dates: one per day up to 31 days, then one per month.
+List<ReportBucket> rangeBuckets(DateTime from, DateTime to, DateTime now) {
+  final today = DateTime(now.year, now.month, now.day);
+  final a = DateTime(from.year, from.month, from.day), b = DateTime(to.year, to.month, to.day);
+  final daily = b.difference(a).inDays < 31;
+  final out = <ReportBucket>[];
+  for (var d = a; !d.isAfter(b);) {
+    final next = daily ? DateTime(d.year, d.month, d.day + 1) : DateTime(d.year, d.month + 1);
+    var end = DateTime(next.year, next.month, next.day - 1);
+    if (end.isAfter(b)) end = b;
+    out.add(ReportBucket(from: d, to: end, soFar: !end.isBefore(today)));
+    d = next;
+  }
+  return out;
 }
 
 /// Everything the Reports screen shows for one period and scope
@@ -116,6 +135,7 @@ class PeriodReport {
     required this.pairsBySize,
     required this.salesByCategory,
     required this.pairsByStyle,
+    this.salesByConfig = const {},
   });
   final ReportPeriod period;
   final SalesSummary summary;
@@ -133,6 +153,9 @@ class PeriodReport {
   /// Net pairs per style id.
   final Map<int, int> pairsByStyle;
 
+  /// Sales (VAT-incl.) per counter (`pos.config` id), for "Sales by outlet".
+  final Map<int, double> salesByConfig;
+
   DateTime get from => buckets.first.from;
   DateTime get to => buckets.last.to;
 
@@ -147,6 +170,7 @@ class PeriodReport {
         'size': pairsBySize,
         'cat': {for (final e in salesByCategory.entries) '${e.key}': e.value},
         'style': {for (final e in pairsByStyle.entries) '${e.key}': e.value},
+        'cfg': {for (final e in salesByConfig.entries) '${e.key}': e.value},
       };
   factory PeriodReport.fromJson(Map<String, dynamic> j) => PeriodReport(
         period: ReportPeriod.values.byName(j['period'] as String),
@@ -166,6 +190,9 @@ class PeriodReport {
         salesByCategory:
             (j['cat'] as Map).map((k, v) => MapEntry(int.parse(k as String), (v as num).toDouble())),
         pairsByStyle: (j['style'] as Map).map((k, v) => MapEntry(int.parse(k as String), v as int)),
+        // Copies saved by version 1.0 have no 'cfg'.
+        salesByConfig: ((j['cfg'] as Map?) ?? const {})
+            .map((k, v) => MapEntry(int.parse(k as String), (v as num).toDouble())),
       );
 
   List<MapEntry<int, int>> bestSellers([int n = 5]) =>

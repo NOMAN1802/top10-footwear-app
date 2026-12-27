@@ -47,6 +47,21 @@ class OdooPurchaseRepository implements PurchaseRepository {
   }
 
   @override
+  Future<List<PurchaseOrder>> confirmedBetween(DateTime from, DateTime to,
+      {List<int>? warehouseIds}) async {
+    final rows = await _c.searchRead('purchase.order',
+        domain: [
+          ['state', 'in', ['purchase', 'done']],
+          ['date_order', '>=', toOdooDate(DateTime(from.year, from.month, from.day))],
+          ['date_order', '<', toOdooDate(DateTime(to.year, to.month, to.day + 1))],
+          if (warehouseIds != null) ['picking_type_id.warehouse_id', 'in', warehouseIds],
+        ],
+        fields: _poFields,
+        order: 'date_order desc');
+    return _build(rows);
+  }
+
+  @override
   Future<PurchaseOrder?> order(int id) async {
     final rows = await _c.read('purchase.order', [id], fields: _poFields);
     return (await _build(rows)).firstOrNull;

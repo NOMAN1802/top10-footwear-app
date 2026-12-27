@@ -5,7 +5,7 @@ import '../../models/user.dart';
 class AuthException implements Exception {
   const AuthException(this.code);
 
-  /// `bad_credentials`, `no_outlet`, `network`.
+  /// `bad_credentials`, `blocked`, `no_outlet`, `network`.
   final String code;
   @override
   String toString() => 'AuthException($code)';

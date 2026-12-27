@@ -12,11 +12,19 @@ import 'load_vm.dart';
 enum HomeRange { today, yesterday, days7 }
 
 class HomeData {
-  const HomeData({required this.summary, required this.week, required this.lowSizes});
+  const HomeData({
+    required this.summary,
+    required this.week,
+    required this.lowSizes,
+    this.pairsByCategory = const [],
+  });
   final SalesSummary summary;
 
   /// Sales per day, oldest first, ending today (label = ISO date).
   final List<ReportPoint> week;
+
+  /// Net pairs sold per category in the chosen range.
+  final List<(Category, int)> pairsByCategory;
 
   /// Low / out sizes at this outlet, worst first.
   final List<(Style, Variant, int)> lowSizes;
@@ -36,7 +44,7 @@ class HomeViewModel extends LoadViewModel<HomeData> {
 
   @override
   Future<HomeData> fetch() async {
-    final now = DateTime.now();
+    final now = repos.now();
     final today = DateTime(now.year, now.month, now.day);
     final summary = switch (range) {
       HomeRange.today => await repos.report.daySummary(today, configIds: configIds),
@@ -49,15 +57,33 @@ class HomeViewModel extends LoadViewModel<HomeData> {
         ? data!.week
         : await repos.report.salesLast7Days(today, configIds: configIds);
     final pairs = await repos.stock.pairsAt(warehouseId);
+    final (soldFrom, soldTo) = switch (range) {
+      HomeRange.today => (today, today),
+      HomeRange.yesterday => (
+          today.subtract(const Duration(days: 1)),
+          today.subtract(const Duration(days: 1)),
+        ),
+      HomeRange.days7 => (today.subtract(const Duration(days: 6)), today),
+    };
+    final sold = await repos.report.pairsSold(soldFrom, soldTo, configIds: configIds);
+    final byCategory = <int, int>{};
     final low = <(Style, Variant, int)>[];
     for (final s in await repos.catalog.styles()) {
       for (final v in await repos.catalog.variantsOf(s.id)) {
+        byCategory[s.categoryId] = (byCategory[s.categoryId] ?? 0) + (sold[v.id] ?? 0);
         final n = pairs[v.id] ?? 0;
         if (n <= 2) low.add((s, v, n));
       }
     }
     low.sort((a, b) => a.$3.compareTo(b.$3));
-    return HomeData(summary: summary, week: week, lowSizes: low);
+    return HomeData(
+      summary: summary,
+      week: week,
+      lowSizes: low,
+      pairsByCategory: [
+        for (final c in await repos.catalog.categories()) (c, byCategory[c.id] ?? 0),
+      ],
+    );
   }
 }
 
@@ -330,19 +356,19 @@ class PurchaseData {
 }
 
 class PurchaseViewModel extends LoadViewModel<PurchaseData> {
-  PurchaseViewModel(this.repos, {this.onlyWarehouseId, PoFilter? filter})
+  PurchaseViewModel(this.repos, {this.warehouseIds, PoFilter? filter})
       : filter = filter ?? PoFilter.open;
   final Repositories repos;
 
-  /// Outlet managers only see goods coming to their outlet (Schema.md §4).
-  final int? onlyWarehouseId;
+  /// Only goods coming to these places (Schema.md §4); null = everywhere.
+  final Set<int>? warehouseIds;
   PoFilter filter;
   String query = '';
 
   @override
   Future<PurchaseData> fetch() async => PurchaseData(
         orders: (await repos.purchase.orders())
-            .where((p) => onlyWarehouseId == null || p.deliverToId == onlyWarehouseId)
+            .where((p) => warehouseIds?.contains(p.deliverToId) ?? true)
             .toList(),
         suppliers: {for (final s in await repos.purchase.suppliers()) s.id: s},
       );
@@ -379,24 +405,51 @@ class PurchaseViewModel extends LoadViewModel<PurchaseData> {
 // ---- Reports --------------------------------------------------------------
 
 class ReportsViewModel extends LoadViewModel<PeriodReport> {
-  ReportsViewModel(this.repos,
-      {required this.configIds, this.warehouseIds, this.outletPicker = const []});
+  ReportsViewModel(this.repos, {required this.places, this.showSales = true});
   final Repositories repos;
 
-  /// Counters and warehouses in scope (changed by the outlet picker).
-  List<int> configIds;
-  List<int>? warehouseIds;
+  /// Outlets and warehouses this user may see. Head-office roles pick one
+  /// or all of them; an outlet manager has just the one.
+  final List<Warehouse> places;
 
-  /// Management / purchase officer: (warehouse, its counters). Empty for
-  /// an outlet manager, who sees only their outlet.
-  final List<(Warehouse, List<int>)> outletPicker;
-  Warehouse? pickedOutlet;
+  /// False for a purchase officer: purchases and stock only (Schema.md §4).
+  final bool showSales;
+
+  /// null = all of [places].
+  Warehouse? picked;
   ReportPeriod period = ReportPeriod.days30;
 
   /// Names for chart labels, loaded once.
   Map<int, Category> categories = const {};
   Map<int, Style> styles = const {};
   List<PaymentMethod> methods = const [];
+
+  /// Counter → the outlet it stands in.
+  Map<int, Warehouse> outletOf = {};
+
+  /// Without sales: purchases per supplier and pairs per place.
+  List<(String, double)> bySupplier = const [];
+  List<(String, double)> stockByPlace = const [];
+
+  List<Warehouse> get scope => picked == null ? places : [picked!];
+  List<int> get configIds => [
+        for (final e in outletOf.entries)
+          if (scope.any((w) => w.id == e.value.id)) e.key,
+      ];
+
+  /// Sales per outlet, in the order of [places].
+  List<(String, double)> salesByOutlet(PeriodReport r) {
+    final m = <String, double>{};
+    for (final e in r.salesByConfig.entries) {
+      final w = outletOf[e.key];
+      if (w != null) m[w.name] = (m[w.name] ?? 0) + e.value;
+    }
+    return [for (final w in places) if (m.containsKey(w.name)) (w.name, m[w.name]!)];
+  }
+
+  /// Sales per category, in catalogue order.
+  List<(Category, double)> salesByCategory(PeriodReport r) =>
+      [for (final c in categories.values) (c, r.salesByCategory[c.id] ?? 0)];
 
   @override
   Future<PeriodReport> fetch() async {
@@ -405,7 +458,31 @@ class ReportsViewModel extends LoadViewModel<PeriodReport> {
       styles = {for (final s in await repos.catalog.styles()) s.id: s};
       methods = await repos.catalog.paymentMethods();
     }
-    return repos.report.periodReport(period, configIds: configIds, warehouseIds: warehouseIds);
+    if (outletOf.isEmpty) {
+      outletOf = {
+        for (final w in places)
+          for (final c in await repos.auth.countersAt(w.id)) c.id: w,
+      };
+    }
+    final ids = [for (final w in scope) w.id];
+    final r = await repos.report
+        .periodReport(period, configIds: showSales ? configIds : const [], warehouseIds: ids);
+    if (!showSales) {
+      stockByPlace = [
+        for (final w in scope)
+          (w.name, (await repos.stock.pairsAt(w.id)).values.fold<double>(0, (a, n) => a + (n > 0 ? n : 0))),
+      ];
+      try {
+        bySupplier = purchasesBySupplier(
+          await repos.purchase.confirmedBetween(r.from, r.to, warehouseIds: ids),
+          await repos.purchase.suppliers(),
+        );
+      } catch (e) {
+        if (!isOffline(e)) rethrow; // purchases need a connection
+        bySupplier = const [];
+      }
+    }
+    return r;
   }
 
   void setPeriod(ReportPeriod p) {
@@ -415,14 +492,18 @@ class ReportsViewModel extends LoadViewModel<PeriodReport> {
 
   /// null = all outlets.
   void pickOutlet(Warehouse? w) {
-    pickedOutlet = w;
-    if (w == null) {
-      configIds = [for (final o in outletPicker) ...o.$2];
-      warehouseIds = null;
-    } else {
-      configIds = outletPicker.firstWhere((o) => o.$1.id == w.id).$2;
-      warehouseIds = [w.id];
-    }
+    picked = w;
     load();
   }
+}
+
+/// Amount incl. VAT per supplier, biggest first.
+List<(String, double)> purchasesBySupplier(List<PurchaseOrder> orders, List<Supplier> suppliers) {
+  final m = <int, double>{};
+  for (final p in orders) {
+    m[p.partnerId] = (m[p.partnerId] ?? 0) + p.amountTotal;
+  }
+  final names = {for (final s in suppliers) s.id: s.name};
+  return [for (final e in m.entries) (names[e.key] ?? '', e.value)]
+    ..sort((a, b) => b.$2.compareTo(a.$2));
 }

@@ -32,10 +32,14 @@ class SessionViewModel extends ChangeNotifier {
     final u = user;
     if (u == null) return const [];
     final here = counters.map((c) => c.id);
-    return u.roles.contains(Role.management)
+    return u.roles.contains(Role.management) || u.roles.contains(Role.admin)
         ? here.toList()
         : here.where(u.allowedConfigIds.contains).toList();
   }
+
+  /// Places whose staff, reports and purchases this user may see: every
+  /// allowed one for head-office roles, the outlet signed in to otherwise.
+  List<Warehouse> get places => (user?.wide ?? false) ? outlets : [?outlet];
 
   PosConfig? get counter {
     final ids = configIds;
@@ -60,8 +64,9 @@ class SessionViewModel extends ChangeNotifier {
       signedInAt = _now();
       outlets = list;
       final preferred = list.where((w) => w.isOutlet).toList();
-      if (list.length == 1) {
-        await _useOutlet(list.single);
+      if (list.length == 1 || u.roles.contains(Role.admin)) {
+        // The admin works on all outlets at once, so there is nothing to pick.
+        await _useOutlet(list.first);
       } else if (preferred.length == 1 && u.sells) {
         await _useOutlet(preferred.single);
       }
