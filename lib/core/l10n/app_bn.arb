@@ -16,7 +16,7 @@
   "signIn": "সাইন ইন",
   "signingIn": "সাইন ইন হচ্ছে…",
   "demoUsers": "ডেমো ইউজার (নমুনা ডেটা)",
-  "demoUsersHint": "cashier, manager, purchase, management বা admin · পাসওয়ার্ড 1234 · হাজিরা পিন 1234",
+  "demoUsersHint": "লগইনে চাপুন, ঘর দুটি পূরণ হবে, তারপর সাইন ইন চাপুন। হাজিরা পিন: 1234",
   "back": "ফিরে যান",
   "menu": "মেনু",
   "signOut": "সাইন আউট",

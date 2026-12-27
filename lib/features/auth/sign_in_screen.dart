@@ -5,9 +5,21 @@ import 'package:provider/provider.dart';
 import '../../core/env.dart';
 import '../../core/l10n/gen/app_localizations.dart';
 import '../../core/theme.dart';
+import '../../data/mock/mock_db.dart';
+import '../../models/user.dart';
 import '../../state/session_vm.dart';
 import '../../widgets/components.dart';
+import '../../widgets/staff_widgets.dart';
 import 'server_settings_screen.dart';
+
+/// One sample-data login per role (demo build only).
+const _demoLogins = [
+  ('cashier', Role.cashier),
+  ('manager', Role.outletManager),
+  ('purchase', Role.purchaseOfficer),
+  ('management', Role.management),
+  ('admin', Role.admin),
+];
 
 /// 01 Sign in (AppFlow J1). Phase 2 finishes the design; Phase 1 needs it
 /// so each role's tabs can be opened.
@@ -21,6 +33,22 @@ class _SignInScreenState extends State<SignInScreen> {
   final _login = TextEditingController();
   final _password = TextEditingController();
   bool _hide = true;
+
+  @override
+  void initState() {
+    super.initState();
+    // The matching demo button stays marked while its login is filled in.
+    _login.addListener(_changed);
+    _password.addListener(_changed);
+  }
+
+  void _changed() => setState(() {});
+
+  void _fill(String login) {
+    FocusScope.of(context).unfocus();
+    _login.text = login;
+    _password.text = MockDb.mockPassword;
+  }
 
   @override
   void dispose() {
@@ -138,10 +166,20 @@ class _SignInScreenState extends State<SignInScreen> {
               ),
               if (Env.dataSource == DataSource.mock) ...[
                 const SizedBox(height: 24),
-                AppCard(
-                  title: t.demoUsers,
-                  child: Text(t.demoUsersHint, style: AppText.meta),
-                ),
+                Text(t.demoUsers, style: AppText.section),
+                const SizedBox(height: 4),
+                Text(t.demoUsersHint, style: AppText.meta),
+                const SizedBox(height: 10),
+                for (final (login, role) in _demoLogins)
+                  Padding(
+                    padding: const EdgeInsets.only(bottom: 8),
+                    child: _DemoLoginButton(
+                      role: roleLabel(t, role),
+                      login: login,
+                      selected: _login.text == login && _password.text == MockDb.mockPassword,
+                      onPressed: s.busy ? null : () => _fill(login),
+                    ),
+                  ),
               ],
               // Server settings only matter for the Odoo build; hidden in the demo.
               if (Env.dataSource == DataSource.odoo) ...[
@@ -181,4 +219,40 @@ class _SignInScreenState extends State<SignInScreen> {
       ),
     );
   }
+}
+
+/// Fills one demo login into the fields; the user then taps Sign in.
+class _DemoLoginButton extends StatelessWidget {
+  const _DemoLoginButton({
+    required this.role,
+    required this.login,
+    required this.selected,
+    required this.onPressed,
+  });
+  final String role;
+  final String login;
+  final bool selected;
+  final VoidCallback? onPressed;
+
+  @override
+  Widget build(BuildContext context) => Semantics(
+    selected: selected,
+    child: OutlinedButton(
+      onPressed: onPressed,
+      style: OutlinedButton.styleFrom(
+        padding: const EdgeInsets.symmetric(horizontal: 14),
+        backgroundColor: selected ? AppColors.brandTint : null,
+        side: selected ? const BorderSide(color: AppColors.brand, width: 2) : null,
+      ),
+      child: Row(
+        children: [
+          Expanded(
+            child: Text(role, style: AppText.bodyStrong, overflow: TextOverflow.ellipsis),
+          ),
+          const SizedBox(width: 8),
+          Text('$login · ${MockDb.mockPassword}', style: AppText.meta),
+        ],
+      ),
+    ),
+  );
 }

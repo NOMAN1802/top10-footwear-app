@@ -194,7 +194,7 @@ abstract class AppLocalizations {
   /// No description provided for @demoUsersHint.
   ///
   /// In en, this message translates to:
-  /// **'cashier, manager, purchase, management or admin · password 1234 · attendance PIN 1234'**
+  /// **'Tap a login to fill it in, then tap Sign in. Attendance PIN: 1234'**
   String get demoUsersHint;
 
   /// No description provided for @back.

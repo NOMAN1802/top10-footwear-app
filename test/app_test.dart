@@ -66,6 +66,33 @@ void main() {
     expect(find.text('Home'), findsNothing);
   });
 
+  for (final (login, bangla) in [
+    ('cashier', false), ('manager', true), ('purchase', false), ('management', true), ('admin', false),
+  ]) {
+    testWidgets('demo button fills in $login and signs in', (tester) async {
+      tester.view.physicalSize = const Size(360 * 2, 700 * 2);
+      tester.view.devicePixelRatio = 2;
+      addTearDown(tester.view.reset);
+      await tester.pumpWidget(FootwearApp(repos: Repositories.mock(MockDb()), watchConnectivity: false));
+      await settle(tester);
+      if (bangla) {
+        await tester.tap(find.text('বাংলা'));
+        await settle(tester);
+      }
+      final button = find.text('$login · ${MockDb.mockPassword}');
+      await tester.ensureVisible(button);
+      await tester.tap(button);
+      await settle(tester);
+      String text(int i) => tester.widget<TextField>(find.byType(TextField).at(i)).controller!.text;
+      expect(text(0), login);
+      expect(text(1), MockDb.mockPassword);
+      await tester.tap(find.byType(FilledButton));
+      await settle(tester);
+      expect(find.byType(TextField).evaluate().length == 2, isFalse, reason: 'signed in');
+      expect(tester.takeException(), isNull);
+    });
+  }
+
   testWidgets('wrong password shows an error', (tester) async {
     await tester.pumpWidget(FootwearApp(repos: Repositories.mock(MockDb()), watchConnectivity: false));
     await settle(tester);

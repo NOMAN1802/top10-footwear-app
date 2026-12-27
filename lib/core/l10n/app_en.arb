@@ -16,7 +16,7 @@
   "signIn": "Sign in",
   "signingIn": "Signing in…",
   "demoUsers": "Demo users (mock data)",
-  "demoUsersHint": "cashier, manager, purchase, management or admin · password 1234 · attendance PIN 1234",
+  "demoUsersHint": "Tap a login to fill it in, then tap Sign in. Attendance PIN: 1234",
   "back": "Back",
   "menu": "Menu",
   "signOut": "Sign out",

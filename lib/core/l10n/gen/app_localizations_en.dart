@@ -62,7 +62,7 @@ class AppLocalizationsEn extends AppLocalizations {
 
   @override
   String get demoUsersHint =>
-      'cashier, manager, purchase, management or admin · password 1234 · attendance PIN 1234';
+      'Tap a login to fill it in, then tap Sign in. Attendance PIN: 1234';
 
   @override
   String get back => 'Back';

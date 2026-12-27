@@ -62,7 +62,7 @@ class AppLocalizationsBn extends AppLocalizations {
 
   @override
   String get demoUsersHint =>
-      'cashier, manager, purchase, management বা admin · পাসওয়ার্ড 1234 · হাজিরা পিন 1234';
+      'লগইনে চাপুন, ঘর দুটি পূরণ হবে, তারপর সাইন ইন চাপুন। হাজিরা পিন: 1234';
 
   @override
   String get back => 'ফিরে যান';
